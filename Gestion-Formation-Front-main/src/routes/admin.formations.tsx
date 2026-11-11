@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  Filter,
   Plus,
   Loader2,
   Pencil,
@@ -12,6 +11,13 @@ import {
   Eye,
   ChevronLeft,
   ChevronRight,
+  BookOpen,
+  Tags,
+  CalendarDays,
+  Wallet,
+  Search,
+  Clock3,
+  GraduationCap,
 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -29,8 +35,8 @@ import {
   type Formation,
   type PaginatedFormations,
 } from "@/lib/api/formations";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   Dialog,
   DialogContent,
@@ -109,6 +115,7 @@ function AdminFormations() {
   const [pendingSupports, setPendingSupports] = useState<File[]>([]);
   const [detailFormation, setDetailFormation] = useState<Formation | null>(null);
   const [search, setSearch] = useState("");
+  const [categorieFilter, setCategorieFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
 
@@ -117,17 +124,27 @@ function AdminFormations() {
     queryFn: () => getFormations({ all: true }),
   });
   const filtered = (allFormations || []).filter((f) => {
-    if (!search) return true;
     const q = search.toLowerCase();
-    return (
+    const matchesSearch =
+      !search ||
       f.titre.toLowerCase().includes(q) ||
       (f.description || "").toLowerCase().includes(q) ||
-      (f.categorie || "").toLowerCase().includes(q)
-    );
+      (f.categorie || "").toLowerCase().includes(q);
+    const matchesCategorie =
+      categorieFilter === "all" || (f.categorie || "").trim() === categorieFilter;
+    return matchesSearch && matchesCategorie;
   });
   const totalPages = Math.ceil(filtered.length / limit) || 1;
   const total = filtered.length;
   const formations = filtered.slice((page - 1) * limit, page * limit);
+  const catalogue = allFormations || [];
+  const categories = Array.from(
+    new Set(catalogue.map((f) => (f.categorie || "").trim()).filter((c) => c.length > 0)),
+  );
+  const sessionsTotal = catalogue.reduce((sum, f) => sum + (f.sessions?.length || 0), 0);
+  const tarifMoyen = catalogue.length
+    ? Math.round(catalogue.reduce((sum, f) => sum + (Number(f.tarif) || 0), 0) / catalogue.length)
+    : 0;
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -240,13 +257,10 @@ function AdminFormations() {
 
   return (
     <AdminShell
-      title="Formations"
-      subtitle="Créez et organisez votre catalogue de formations. Définissez les programmes, les objectifs et les prerequis pour chaque formation."
+      title="Gestion du catalogue des formations"
+      subtitle="Structurez l'offre pédagogique du CFP Bizerte : programmes, filières, volumes horaires et tarifs homologués."
       actions={
         <>
-          <Button variant="outline" size="sm">
-            <Filter className="h-4 w-4" /> Filtres
-          </Button>
           <Dialog
             open={open}
             onOpenChange={(v) => {
@@ -255,13 +269,13 @@ function AdminFormations() {
             }}
           >
             <DialogTrigger asChild>
-              <Button size="sm" onClick={openCreate}>
+              <Button size="sm" variant="brand" onClick={openCreate}>
                 <Plus className="h-4 w-4" /> Nouvelle formation
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-xl">
               <DialogHeader className="pb-2">
-                <DialogTitle className="text-base">
+                <DialogTitle className="font-display text-lg font-bold">
                   {editingId ? "Modifier la formation" : "Nouvelle formation"}
                 </DialogTitle>
               </DialogHeader>
@@ -533,7 +547,8 @@ function AdminFormations() {
                   </div>
                   <Button
                     type="submit"
-                    className="w-full h-8 text-xs"
+                    variant="brand"
+                    className="h-9 w-full text-xs"
                     disabled={saveMutation.isPending}
                   >
                     {saveMutation.isPending ? (
@@ -554,98 +569,239 @@ function AdminFormations() {
         </div>
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              placeholder="Rechercher..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="h-8 rounded-md border border-border bg-background px-3 text-xs outline-none focus:border-primary"
-            />
-            <span className="text-xs font-medium text-muted-foreground">Origine :</span>
-            <span className="rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground">
-              Plateforme
-            </span>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                label: "Total formations",
+                value: catalogue.length,
+                hint: "Modules actifs et archivés",
+                icon: BookOpen,
+                tint: "bg-primary/10 text-primary",
+              },
+              {
+                label: "Filières actives",
+                value: categories.length,
+                hint: "Domaines pédagogiques couverts",
+                icon: Tags,
+                tint: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+              },
+              {
+                label: "Sessions planifiées",
+                value: sessionsTotal,
+                hint: "Toutes formations confondues",
+                icon: CalendarDays,
+                tint: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+              },
+              {
+                label: "Tarif moyen",
+                value: `${tarifMoyen.toLocaleString()} DT`,
+                hint: "Prix catalogue HT",
+                icon: Wallet,
+                tint: "bg-sky/15 text-secondary",
+              },
+            ].map((k) => (
+              <div
+                key={k.label}
+                className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {k.label}
+                    </p>
+                    <p className="mt-1.5 font-display text-[30px] font-extrabold leading-none tabular-nums text-foreground">
+                      {k.value}
+                    </p>
+                  </div>
+                  <span className={`grid h-10 w-10 place-items-center rounded-xl ${k.tint}`}>
+                    <k.icon className="h-5 w-5" />
+                  </span>
+                </div>
+                <p className="mt-3 text-[11px] text-muted-foreground">{k.hint}</p>
+              </div>
+            ))}
           </div>
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
-            <table className="w-full text-sm">
-              <thead className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3 w-12" />
-                  <th className="px-4 py-3">Titre</th>
-                  <th className="px-4 py-3">Catégorie</th>
-                  <th className="px-4 py-3">Format</th>
-                  <th className="px-4 py-3">Durée</th>
-                  <th className="px-4 py-3">Prix HT</th>
-                  <th className="px-4 py-3">Sessions</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody>
-                {formations?.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">
-                      Aucune formation pour le moment
-                    </td>
-                  </tr>
-                )}
-                {filtered?.map((f: Formation) => (
-                  <tr key={f.id} className="border-t border-border hover:bg-secondary/40">
-                    <td className="px-4 py-3">
-                      <div className="h-10 w-10 overflow-hidden rounded-md bg-gradient-to-br from-primary/10 to-secondary/10">
-                        {f.imageUrl ? (
-                          <img
-                            src={`${API_URL}${f.imageUrl}`}
-                            alt={f.titre}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground/40 font-display">
-                            {f.titre[0]}
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 font-medium">{f.titre}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{f.categorie || "—"}</td>
-                    <td className="px-4 py-3">
-                      <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                        {f.type}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {f.dureeEnJours ? `${f.dureeEnJours}j` : "—"}
-                    </td>
-                    <td className="px-4 py-3">{f.tarif ? `${f.tarif} DT` : "—"}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{f.sessions?.length || 0}</td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => setDetailFormation(f)}
-                          className="rounded p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => openEdit(f)}
-                          className="rounded p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => setDeleteId(f.id)}
-                          className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+
+          {/* Barre de filtres */}
+          <div className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative min-w-[240px] flex-1">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Rechercher une formation, une catégorie…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-border bg-secondary/40 pl-9 pr-3 text-sm text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus:border-sky focus:bg-card focus:ring-[3px] focus:ring-sky/25"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-1 rounded-xl bg-secondary/60 p-1">
+                <button
+                  onClick={() => setCategorieFilter("all")}
+                  className={
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors " +
+                    (categorieFilter === "all"
+                      ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
+                      : "text-muted-foreground hover:text-foreground")
+                  }
+                >
+                  Toutes
+                  <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-primary">
+                    {catalogue.length}
+                  </span>
+                </button>
+                {categories.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setCategorieFilter(c)}
+                    className={
+                      "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors " +
+                      (categorieFilter === c
+                        ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
+                        : "text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    {c}
+                    <span className="rounded-full bg-card/70 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted-foreground">
+                      {catalogue.filter((f) => (f.categorie || "").trim() === c).length}
+                    </span>
+                  </button>
                 ))}
-              </tbody>
-            </table>
+              </div>
+              <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <GraduationCap className="h-3.5 w-3.5 text-primary" />
+                {total} formation{total > 1 ? "s" : ""}
+              </span>
+            </div>
+          </div>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[920px] text-sm">
+                <thead className="bg-secondary/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold" colSpan={2}>
+                      Module de formation
+                    </th>
+                    <th className="px-4 py-3 font-semibold">Filière</th>
+                    <th className="px-4 py-3 font-semibold">Format</th>
+                    <th className="px-4 py-3 font-semibold">Volume</th>
+                    <th className="px-4 py-3 font-semibold">Tarif HT</th>
+                    <th className="px-4 py-3 font-semibold">Sessions</th>
+                    <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {formations?.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-14 text-center">
+                        <p className="font-display text-sm font-semibold text-foreground">
+                          Aucune formation trouvée
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Ajustez la recherche ou la catégorie sélectionnée.
+                        </p>
+                      </td>
+                    </tr>
+                  )}
+                  {filtered?.map((f: Formation) => (
+                    <tr
+                      key={f.id}
+                      className="border-t border-border transition-colors hover:bg-secondary/40"
+                    >
+                      <td className="py-3 pl-4 pr-2">
+                        <div className="h-11 w-11 overflow-hidden rounded-xl bg-primary/10">
+                          {f.imageUrl ? (
+                            <img
+                              src={`${API_URL}${f.imageUrl}`}
+                              alt={f.titre}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center font-display text-sm font-bold text-primary/40">
+                              {f.titre[0]}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="max-w-[280px] py-3 pr-4">
+                        <div className="flex items-center gap-2">
+                          <p className="truncate font-semibold text-foreground">{f.titre}</p>
+                          <span className="shrink-0 rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-muted-foreground">
+                            F-{f.id.slice(0, 5)}
+                          </span>
+                        </div>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {f.description || "Aucune description"}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3">
+                        {f.categorie ? (
+                          <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                            {f.categorie}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                          {f.type}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="text-xs font-semibold text-foreground">
+                          {f.dureeEnJours ? `${f.dureeEnJours} j` : "—"}
+                        </p>
+                        {f.dureeEnHeures ? (
+                          <p className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <Clock3 className="h-3 w-3" /> {f.dureeEnHeures} h
+                          </p>
+                        ) : null}
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="text-xs font-semibold tabular-nums text-foreground">
+                          {f.tarif ? `${Number(f.tarif).toLocaleString()} DT` : "—"}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground">HT</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-sky/10 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-secondary">
+                          <CalendarDays className="h-3 w-3" />
+                          {f.sessions?.length || 0}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => setDetailFormation(f)}
+                            className="grid h-8 w-8 place-items-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                            title="Voir la fiche pédagogique"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => openEdit(f)}
+                            className="grid h-8 w-8 place-items-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                            title="Modifier"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteId(f.id)}
+                            className="grid h-8 w-8 place-items-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            title="Supprimer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-border px-4 py-3 bg-secondary/30">
+              <div className="flex items-center justify-between border-t border-border bg-secondary/30 px-4 py-3">
                 <div className="text-xs text-muted-foreground">
                   Page {page} sur {totalPages} — {total} formation{total > 1 ? "s" : ""}
                 </div>
@@ -655,7 +811,7 @@ function AdminFormations() {
                     size="sm"
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="h-8 gap-1"
+                    className="h-8 gap-1 rounded-lg"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Précédent
@@ -665,7 +821,7 @@ function AdminFormations() {
                     size="sm"
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={page === totalPages}
-                    className="h-8 gap-1"
+                    className="h-8 gap-1 rounded-lg"
                   >
                     Suivant
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -677,84 +833,148 @@ function AdminFormations() {
         </>
       )}
 
-      <Dialog
+      <Sheet
         open={!!detailFormation}
         onOpenChange={(v) => {
           if (!v) setDetailFormation(null);
         }}
       >
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-full bg-primary text-sm text-primary-foreground">
-                {detailFormation?.titre?.[0]}
-              </div>
-              <div>
-                <span>{detailFormation?.titre}</span>
-              </div>
-            </DialogTitle>
-          </DialogHeader>
+        <SheetContent className="w-full overflow-y-auto p-0 [&>button]:rounded-full [&>button]:bg-white/20 [&>button]:p-1.5 [&>button]:text-white [&>button]:opacity-100 sm:max-w-[480px]">
           {detailFormation && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                {detailFormation.categorie && (
-                  <Badge variant="secondary">{detailFormation.categorie}</Badge>
-                )}
-                {detailFormation.type && <Badge>{detailFormation.type}</Badge>}
-                {detailFormation.dureeEnJours && (
-                  <Badge variant="outline">
-                    {detailFormation.dureeEnJours} jour{detailFormation.dureeEnJours > 1 ? "s" : ""}
-                  </Badge>
-                )}
-                {detailFormation.dureeEnHeures && (
-                  <Badge variant="outline">{detailFormation.dureeEnHeures}h</Badge>
-                )}
-              </div>
-              {detailFormation.tarif > 0 && (
-                <div className="rounded-lg border border-border bg-background p-3">
-                  <p className="text-sm font-medium">
-                    {Number(detailFormation.tarif).toLocaleString()} TND
-                  </p>
-                </div>
-              )}
-              {detailFormation.description && (
-                <div>
-                  <p className="mb-1 text-xs font-semibold text-muted-foreground">Description</p>
-                  <p className="text-sm whitespace-pre-wrap">{detailFormation.description}</p>
-                </div>
-              )}
-              {detailFormation.objectifs && (
-                <div>
-                  <p className="mb-1 text-xs font-semibold text-muted-foreground">Objectifs</p>
-                  <p className="text-sm whitespace-pre-wrap">{detailFormation.objectifs}</p>
-                </div>
-              )}
-              {detailFormation.prerequis && (
-                <div>
-                  <p className="mb-1 text-xs font-semibold text-muted-foreground">Prérequis</p>
-                  <p className="text-sm whitespace-pre-wrap">{detailFormation.prerequis}</p>
-                </div>
-              )}
-              {detailFormation.programme && (
-                <div>
-                  <p className="mb-1 text-xs font-semibold text-muted-foreground">Programme</p>
-                  <p className="text-sm whitespace-pre-wrap">{detailFormation.programme}</p>
-                </div>
-              )}
-              {detailFormation.imageUrl && (
-                <div>
-                  <p className="mb-1 text-xs font-semibold text-muted-foreground">Image</p>
+            <div className="flex min-h-full flex-col">
+              <div className="relative h-40 shrink-0 overflow-hidden bg-primary">
+                {detailFormation.imageUrl && (
                   <img
                     src={`${API_URL}${detailFormation.imageUrl}`}
                     alt={detailFormation.titre}
-                    className="max-h-40 rounded-lg object-cover"
+                    className="h-full w-full object-cover"
                   />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {detailFormation.categorie && (
+                      <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+                        {detailFormation.categorie}
+                      </span>
+                    )}
+                    <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur">
+                      {detailFormation.type}
+                    </span>
+                  </div>
+                  <SheetTitle className="mt-2 font-display text-xl font-bold text-white">
+                    {detailFormation.titre}
+                  </SheetTitle>
                 </div>
-              )}
+              </div>
+
+              <div className="flex-1 space-y-5 p-5">
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-xl border border-border bg-secondary/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Durée
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold tabular-nums text-foreground">
+                      {detailFormation.dureeEnJours || "—"}
+                      <span className="ml-0.5 text-xs font-semibold text-muted-foreground">j</span>
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-secondary/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Heures
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold tabular-nums text-foreground">
+                      {detailFormation.dureeEnHeures || "—"}
+                      <span className="ml-0.5 text-xs font-semibold text-muted-foreground">h</span>
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-secondary/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Sessions
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold tabular-nums text-foreground">
+                      {detailFormation.sessions?.length || 0}
+                    </p>
+                  </div>
+                </div>
+
+                {detailFormation.tarif > 0 && (
+                  <div className="flex items-center justify-between rounded-xl bg-primary px-4 py-3 text-primary-foreground">
+                    <span className="text-xs font-semibold uppercase tracking-wider opacity-80">
+                      Tarif catalogue HT
+                    </span>
+                    <span className="font-display text-lg font-extrabold tabular-nums">
+                      {Number(detailFormation.tarif).toLocaleString()} TND
+                    </span>
+                  </div>
+                )}
+
+                {detailFormation.description && (
+                  <div>
+                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Description
+                    </p>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                      {detailFormation.description}
+                    </p>
+                  </div>
+                )}
+                {detailFormation.objectifs && (
+                  <div>
+                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Objectifs
+                    </p>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                      {detailFormation.objectifs}
+                    </p>
+                  </div>
+                )}
+                {detailFormation.prerequis && (
+                  <div>
+                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Prérequis
+                    </p>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                      {detailFormation.prerequis}
+                    </p>
+                  </div>
+                )}
+                {detailFormation.programme && (
+                  <div>
+                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Programme
+                    </p>
+                    <div className="rounded-xl border border-border bg-secondary/30 p-3">
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                        {detailFormation.programme}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {detailFormation.supportsFormation &&
+                  detailFormation.supportsFormation.length > 0 && (
+                    <div>
+                      <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Supports PDF
+                      </p>
+                      <div className="space-y-1.5">
+                        {detailFormation.supportsFormation.map((s, i) => (
+                          <div
+                            key={i}
+                            className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs"
+                          >
+                            <FileText className="h-3.5 w-3.5 shrink-0 text-primary" />
+                            <span className="min-w-0 flex-1 truncate">{s.nom}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+              </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <AlertDialog
         open={!!deleteId}

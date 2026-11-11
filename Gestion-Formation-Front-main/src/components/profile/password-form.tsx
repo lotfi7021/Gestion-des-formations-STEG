@@ -35,10 +35,17 @@ export function PasswordForm({ title = "Changer le mot de passe" }: { title?: st
   const onSubmit = form.handleSubmit((values) => mutation.mutate(values));
 
   return (
-    <section className="rounded-xl border border-border bg-card p-6">
-      <div className="flex items-center gap-2">
-        <Lock className="h-5 w-5 text-primary" />
-        <h2 className="font-display text-2xl">{title}</h2>
+    <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+          <Lock className="h-4 w-4" />
+        </span>
+        <div>
+          <h2 className="font-display text-lg font-bold">{title}</h2>
+          <p className="text-xs text-muted-foreground">
+            Utilisez un mot de passe d'au moins 6 caractères.
+          </p>
+        </div>
       </div>
 
       <Form {...form}>
@@ -99,11 +106,17 @@ export function PasswordForm({ title = "Changer le mot de passe" }: { title?: st
           />
 
           {form.formState.errors.root && (
-            <p className="text-sm text-destructive">{form.formState.errors.root.message}</p>
+            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {form.formState.errors.root.message}
+            </p>
           )}
-          {mutation.isSuccess && <p className="text-sm text-primary">Mot de passe mis à jour</p>}
+          {mutation.isSuccess && (
+            <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+              Mot de passe mis à jour
+            </p>
+          )}
 
-          <Button type="submit" disabled={mutation.isPending}>
+          <Button type="submit" variant="brand" disabled={mutation.isPending}>
             {mutation.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (

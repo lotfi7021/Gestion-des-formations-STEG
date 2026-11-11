@@ -9,7 +9,9 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
+  ArrowRight,
   ArrowUpRight,
+  Sparkles,
 } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { getMySessions, type Session } from "@/lib/api/sessions";
@@ -19,7 +21,7 @@ import { API_URL } from "@/lib/api/client";
 import { requireAuth } from "@/lib/route-auth";
 import { DayPicker, DayButton, type DayButtonProps } from "react-day-picker";
 import { fr } from "date-fns/locale";
-import { format } from "date-fns";
+import { addMonths, format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 
@@ -35,6 +37,10 @@ const SESSION_COLORS = [
   { color: "#7c3aed", bg: "rgba(124, 58, 237, 0.14)" }, // violet
   { color: "#0d9488", bg: "rgba(13, 148, 136, 0.14)" }, // sarcelle
 ];
+
+function formatSessionTime(value: string | null | undefined, fallback: string | Date) {
+  return value ? value.slice(0, 5) : format(new Date(fallback), "HH:mm");
+}
 
 export const Route = createFileRoute("/formateur/calendrier")({
   beforeLoad: () => {
@@ -87,26 +93,32 @@ function FormateurCalendrier() {
   }, [sessions]);
 
   const nextSession = upcomingSessions[0];
+  const daysUntilNext = nextSession
+    ? Math.max(
+        0,
+        Math.ceil((new Date(nextSession.dateDebut).getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
+      )
+    : 0;
 
   /**
-   * Map « clé jour (yyyy-mm-dd) » → couleur de la session qui couvre ce jour.
-   * Utilisée par le DayButton custom pour colorer chaque jour.
+   * Map « clé jour (yyyy-mm-dd) » → couleurs des sessions qui couvrent ce jour.
+   * Utilisée pour afficher les pastilles dans les cases du calendrier.
    */
-  const dayColorMap = useMemo(() => {
-    const map = new Map<string, { color: string; bg: string }>();
+  const daySessionsMap = useMemo(() => {
+    const map = new Map<string, string[]>();
     if (!sessions) return map;
     sessions.forEach((s: Session, idx: number) => {
-      const c = SESSION_COLORS[idx % SESSION_COLORS.length];
+      const color = SESSION_COLORS[idx % SESSION_COLORS.length].color;
       const start = new Date(s.dateDebut);
       const end = new Date(s.dateFin);
       const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
       const last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
       // Garde-fou : 60 jours max par session pour éviter une boucle infinie
       for (let i = 0; i < 60 && cur <= last; i++) {
-        map.set(`${cur.getFullYear()}-${cur.getMonth()}-${cur.getDate()}`, {
-          color: c.color,
-          bg: c.bg,
-        });
+        const key = `${cur.getFullYear()}-${cur.getMonth()}-${cur.getDate()}`;
+        const dots = map.get(key) ?? [];
+        if (dots.length < 3) dots.push(color);
+        map.set(key, dots);
         cur.setDate(cur.getDate() + 1);
       }
     });
@@ -114,225 +126,416 @@ function FormateurCalendrier() {
   }, [sessions]);
 
   /**
-   * Bouton de jour personnalisé : applique la couleur de la session
-   * directement en style inline (fiable, contrairement à modifiersStyles
-   * qui est écrasé par le CSS Tailwind de day_button).
+   * Case de jour personnalisée : numéro + pastilles colorées des sessions.
    */
-  const ColoredDayButton = useMemo(() => {
-    const colorMap = dayColorMap;
-    return function ColoredDayButton({ day, modifiers, ...props }: DayButtonProps) {
+  const CalendarDayButton = useMemo(() => {
+    const dotsMap = daySessionsMap;
+    return function CalendarDayButton({ day, modifiers, ...props }: DayButtonProps) {
       const key = `${day.date.getFullYear()}-${day.date.getMonth()}-${day.date.getDate()}`;
-      const c = colorMap.get(key);
-      if (!c || modifiers.outside || modifiers.disabled) {
-        return <DayButton day={day} modifiers={modifiers} {...props} />;
-      }
+      const dots = modifiers.outside ? [] : (dotsMap.get(key) ?? []);
       return (
         <DayButton
           day={day}
           modifiers={modifiers}
           {...props}
-          style={{
-            ...props.style,
-            fontWeight: "700",
-            color: c.color,
-            backgroundColor: c.bg,
-          }}
-        />
+          className={`${props.className ?? ""} ${
+            modifiers.selected
+              ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow)] hover:bg-primary"
+              : ""
+          }`}
+        >
+          <span className="flex flex-col items-center gap-1 leading-none">
+            <span>{day.date.getDate()}</span>
+            <span className="flex h-1.5 items-center gap-[3px]">
+              {dots.map((color, i) => (
+                <span
+                  key={i}
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: modifiers.selected ? "#ffffff" : color }}
+                />
+              ))}
+            </span>
+          </span>
+        </DayButton>
       );
     };
-  }, [dayColorMap]);
+  }, [daySessionsMap]);
 
   return (
     <PageShell>
       <div className="mx-auto max-w-7xl px-6 py-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="font-display text-4xl">Mon calendrier</h1>
-            <p className="mt-1 text-muted-foreground">
-              Visualisez vos sessions formations sur un calendrier.
-            </p>
+        {/* Bandeau */}
+        <section className="relative overflow-hidden rounded-3xl bg-primary px-6 py-7 text-primary-foreground shadow-[var(--shadow-lift)] sm:px-8 sm:py-8">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-28 right-24 h-56 w-56 rounded-full bg-white/5"
+          />
+          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em]">
+                <Calendar className="h-3 w-3" /> Espace formateur · Planning
+              </span>
+              <h1 className="mt-4 font-display text-[28px] font-extrabold leading-tight tracking-tight sm:text-[34px]">
+                Calendrier & planning des sessions
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-primary-foreground/80">
+                Visualisez vos interventions au CFP Bizerte, repérez vos prochaines dates et ouvrez
+                le détail de chaque session.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold backdrop-blur">
+                {sessions?.length ?? 0} sessions
+              </span>
+              <span className="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold backdrop-blur">
+                {upcomingSessions.length} à venir
+              </span>
+            </div>
           </div>
-          <Link
-            to="/formateur/dashboard"
-            className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-          >
-            Liste des sessions <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
+        </section>
+
+        {/* Barre d'outils */}
+        <section className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center rounded-xl bg-secondary p-1">
+                <button
+                  type="button"
+                  onClick={() => setCurrentMonth(addMonths(currentMonth, -1))}
+                  className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-primary"
+                  aria-label="Mois précédent"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <span className="min-w-36 px-3 text-center text-sm font-bold capitalize text-foreground">
+                  {format(currentMonth, "MMMM yyyy", { locale: fr })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+                  className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-primary"
+                  aria-label="Mois suivant"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const today = new Date();
+                  setCurrentMonth(today);
+                  setSelectedDate(today);
+                }}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-secondary px-3.5 text-xs font-semibold text-primary transition-colors hover:bg-accent"
+              >
+                <Calendar className="h-3.5 w-3.5" /> Aujourd'hui
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-3 lg:justify-end">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-semibold text-primary">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                {sessions?.length ?? 0} sessions actives
+              </span>
+              <Link
+                to="/formateur/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-secondary"
+              >
+                Liste des sessions <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {isLoading ? (
           <div className="mt-12 flex justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : (
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-            <div>
-              <DayPicker
-                mode="single"
-                selected={selectedDate}
-                onSelect={setSelectedDate}
-                month={currentMonth}
-                onMonthChange={setCurrentMonth}
-                locale={fr}
-                showOutsideDays={false}
-                className="rounded-xl border border-border bg-card p-4"
-                classNames={{
-                  root: "w-full",
-                  months: "flex flex-col",
-                  month: "flex flex-col gap-2",
-                  month_caption: "flex items-center justify-center py-1 font-display text-lg",
-                  nav: "flex items-center justify-between mb-2",
-                  button_previous:
-                    "inline-flex items-center justify-center rounded-md border border-border bg-background p-1.5 text-foreground hover:bg-secondary disabled:opacity-50",
-                  button_next:
-                    "inline-flex items-center justify-center rounded-md border border-border bg-background p-1.5 text-foreground hover:bg-secondary disabled:opacity-50",
-                  table: "w-full border-collapse",
-                  weekdays: "flex",
-                  weekday: "flex-1 text-center text-xs font-medium text-muted-foreground py-2",
-                  week: "flex",
-                  day: "flex-1 text-center p-0",
-                  day_button:
-                    "inline-flex h-10 w-full items-center justify-center rounded-md text-sm hover:bg-secondary aria-selected:bg-primary aria-selected:text-primary-foreground",
-                  today: "bg-accent text-accent-foreground font-semibold",
-                  outside: "text-muted-foreground opacity-50",
-                  disabled: "text-muted-foreground opacity-50",
-                  selected: "bg-primary text-primary-foreground font-semibold",
-                }}
-                components={{
-                  DayButton: ColoredDayButton,
-                  Chevron: ({ orientation }) => {
-                    if (orientation === "left") return <ChevronLeft className="h-4 w-4" />;
-                    return <ChevronRight className="h-4 w-4" />;
-                  },
-                }}
-              />
+          <section className="mt-6 grid items-start gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6">
+                <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+                  <div>
+                    <h2 className="font-display text-lg font-bold tracking-tight text-foreground">
+                      Planning mensuel
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Vos sessions au campus CFP Bizerte
+                    </p>
+                  </div>
+                  <span className="rounded-xl bg-secondary px-3 py-1 text-[11px] font-semibold text-primary">
+                    {sessions?.length ?? 0} session{(sessions?.length ?? 0) > 1 ? "s" : ""}
+                  </span>
+                </div>
+                <div>
+                  <DayPicker
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    month={currentMonth}
+                    onMonthChange={setCurrentMonth}
+                    locale={fr}
+                    showOutsideDays={false}
+                    hideNavigation
+                    className="w-full"
+                    classNames={{
+                      root: "w-full",
+                      months: "flex flex-col",
+                      month: "flex flex-col gap-2",
+                      month_caption: "hidden",
+                      nav: "hidden",
+                      table: "w-full border-collapse",
+                      weekdays: "flex",
+                      weekday:
+                        "flex-1 text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground py-2",
+                      week: "flex",
+                      day: "flex-1 text-center p-0.5",
+                      day_button:
+                        "relative flex h-12 w-full flex-col items-center justify-center rounded-xl text-sm font-semibold text-foreground transition-colors hover:bg-secondary",
+                      outside: "text-muted-foreground opacity-40",
+                      disabled: "text-muted-foreground opacity-40",
+                    }}
+                    components={{
+                      DayButton: CalendarDayButton,
+                      Chevron: ({ orientation }) => {
+                        if (orientation === "left") return <ChevronLeft className="h-4 w-4" />;
+                        return <ChevronRight className="h-4 w-4" />;
+                      },
+                    }}
+                  />
+                </div>
 
-              {/* Légende : une couleur par session */}
-              {sessions && sessions.length > 0 && (
-                <div className="mt-2 space-y-1 px-1">
-                  {sessions.slice(0, SESSION_COLORS.length).map((s: Session, idx: number) => (
-                    <p key={s.id} className="flex items-center gap-2 text-xs text-muted-foreground">
+                {/* Légende : une couleur par session */}
+                {sessions && sessions.length > 0 && (
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-foreground">
+                      Légende :
+                    </span>
+                    {sessions.slice(0, SESSION_COLORS.length).map((s: Session, idx: number) => (
                       <span
-                        className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{
-                          backgroundColor: SESSION_COLORS[idx % SESSION_COLORS.length].color,
-                        }}
-                        aria-hidden
-                      />
-                      <span className="truncate">
-                        {s.formation?.titre || "Session"} ·{" "}
-                        {format(new Date(s.dateDebut), "d MMM yyyy", { locale: fr })}
+                        key={s.id}
+                        className="flex max-w-full items-center gap-1.5 text-[11px] text-muted-foreground"
+                      >
+                        <span
+                          className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor: SESSION_COLORS[idx % SESSION_COLORS.length].color,
+                          }}
+                          aria-hidden
+                        />
+                        <span className="truncate">{s.formation?.titre || "Session"}</span>
                       </span>
-                    </p>
-                  ))}
-                  {sessions.length > SESSION_COLORS.length && (
-                    <p className="text-xs text-muted-foreground/70">
-                      + {sessions.length - SESSION_COLORS.length} autre(s) session(s) — couleurs
-                      répétées
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {nextSession && (
-                <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
-                  <p className="text-xs font-medium text-primary">Prochaine session</p>
-                  <p className="mt-1 font-display text-lg leading-tight">
-                    {nextSession.formation?.titre}
-                  </p>
-                  <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-                    <Calendar className="h-3.5 w-3.5" />
-                    {format(new Date(nextSession.dateDebut), "d MMMM yyyy", { locale: fr })}
-                  </div>
-                  <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                    <Clock className="h-3.5 w-3.5" />
-                    {nextSession.heureDebut ||
-                      format(new Date(nextSession.dateDebut), "HH:mm")} -{" "}
-                    {nextSession.heureFin || format(new Date(nextSession.dateFin), "HH:mm")}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <h2 className="font-display text-2xl">
-                {selectedDate
-                  ? format(selectedDate, "d MMMM yyyy", { locale: fr })
-                  : "Sélectionnez une date"}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {sessionsForSelectedDate.length > 0
-                  ? `${sessionsForSelectedDate.length} session${sessionsForSelectedDate.length > 1 ? "s" : ""}`
-                  : "Aucune session ce jour"}
-              </p>
-
-              <div className="mt-4 space-y-4">
-                {sessionsForSelectedDate.length === 0 && (
-                  <div className="flex flex-col items-center rounded-xl border border-border bg-card p-10 text-center">
-                    <Calendar className="h-8 w-8 text-muted-foreground" />
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      Aucune session programmée à cette date
-                    </p>
+                    ))}
+                    {sessions.length > SESSION_COLORS.length && (
+                      <span className="text-[11px] text-muted-foreground/70">
+                        + {sessions.length - SESSION_COLORS.length} autre(s)
+                      </span>
+                    )}
                   </div>
                 )}
-
-                {sessionsForSelectedDate.map((s: Session) => {
-                  const isUpcoming = new Date(s.dateDebut) > new Date();
-                  const statusClass = s.isCancelled
-                    ? "border-destructive/30 bg-destructive/5"
-                    : s.isCompleted
-                      ? "border-border bg-card"
-                      : isUpcoming
-                        ? "border-primary/20 bg-primary/5"
-                        : "border-border bg-card";
-
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setSelectedSession(s)}
-                      className={`w-full rounded-xl border p-5 text-left transition-colors hover:shadow-md ${statusClass}`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                          {s.formation?.type || "Formation"}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {s.isCancelled
-                            ? "Annulée"
-                            : s.isCompleted
-                              ? "Terminée"
-                              : isUpcoming
-                                ? "À venir"
-                                : "Passée"}
-                        </span>
-                      </div>
-                      <h3 className="mt-2 font-display text-xl">
-                        {s.formation?.titre || "Formation"}
-                      </h3>
-                      <div className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4" />
-                          {s.heureDebut || format(new Date(s.dateDebut), "HH:mm")} -{" "}
-                          {s.heureFin || format(new Date(s.dateFin), "HH:mm")}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4" />
-                          {s.lieu || "Non défini"}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Users className="h-4 w-4" />
-                          {s.participants?.length || 0} participant
-                          {s.participants?.length !== 1 ? "s" : ""}
-                          {s.capaciteMax ? ` / ${s.capaciteMax}` : ""}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
               </div>
             </div>
-          </div>
+
+            <div className="space-y-5 lg:col-span-5">
+              {nextSession && (
+                <div className="relative overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground shadow-[var(--shadow-lift)]">
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full border border-white/10"
+                  />
+                  <div className="relative">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+                        <Sparkles className="h-3 w-3" /> Prochaine session
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-foreground/80">
+                        <Clock className="h-3.5 w-3.5" /> Dans {daysUntilNext} j
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-display text-xl font-bold leading-snug">
+                      {nextSession.formation?.titre || "Session"}
+                    </h3>
+                    <div className="mt-4 space-y-2 rounded-2xl bg-white/10 p-3.5 text-xs backdrop-blur-sm">
+                      <p className="flex items-center gap-2.5">
+                        <Calendar className="h-4 w-4 shrink-0 text-primary-foreground/80" />
+                        <span className="font-semibold capitalize">
+                          {format(new Date(nextSession.dateDebut), "EEEE d MMMM yyyy", {
+                            locale: fr,
+                          })}
+                        </span>
+                      </p>
+                      <p className="flex items-center gap-2.5">
+                        <Clock className="h-4 w-4 shrink-0 text-primary-foreground/80" />
+                        <span>
+                          {formatSessionTime(nextSession.heureDebut, nextSession.dateDebut)} -{" "}
+                          {formatSessionTime(nextSession.heureFin, nextSession.dateFin)}
+                        </span>
+                      </p>
+                      <p className="flex items-center gap-2.5">
+                        <MapPin className="h-4 w-4 shrink-0 text-primary-foreground/80" />
+                        <span>{nextSession.lieu || "Lieu à confirmer"}</span>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSession(nextSession)}
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-card px-4 py-2.5 text-sm font-bold text-primary transition-colors hover:bg-secondary"
+                    >
+                      Détails de la session <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6">
+                <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
+                  <div className="flex items-start gap-2.5">
+                    <span className="relative mt-1.5 flex h-2.5 w-2.5 shrink-0">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/50" />
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-base font-bold tracking-tight text-foreground">
+                        Sessions du jour sélectionné
+                      </h3>
+                      <p className="mt-0.5 text-xs capitalize text-muted-foreground">
+                        {selectedDate
+                          ? format(selectedDate, "EEEE d MMMM yyyy", { locale: fr })
+                          : "Sélectionnez une date"}{" "}
+                        · {sessionsForSelectedDate.length} session
+                        {sessionsForSelectedDate.length > 1 ? "s" : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold text-primary">
+                    {sessionsForSelectedDate.length} module
+                    {sessionsForSelectedDate.length > 1 ? "s" : ""}
+                  </span>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  {sessionsForSelectedDate.length === 0 && (
+                    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-secondary/30 p-9 text-center">
+                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                        <Calendar className="h-5 w-5" />
+                      </span>
+                      <p className="mt-3 text-sm font-medium text-foreground">
+                        Aucune session ce jour
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Choisissez une autre date dans le calendrier.
+                      </p>
+                    </div>
+                  )}
+
+                  {sessionsForSelectedDate.map((s: Session) => {
+                    const now = new Date();
+                    const isUpcoming = new Date(s.dateDebut) > now;
+                    const isOngoing =
+                      !s.isCompleted && !s.isCancelled && new Date(s.dateFin) >= now && !isUpcoming;
+                    const status = s.isCancelled
+                      ? { label: "Annulée", cls: "bg-destructive/10 text-destructive" }
+                      : s.isCompleted
+                        ? { label: "Terminée", cls: "bg-muted text-muted-foreground" }
+                        : isUpcoming
+                          ? { label: "À venir", cls: "bg-primary/10 text-primary" }
+                          : isOngoing
+                            ? { label: "En cours", cls: "bg-sky/20 text-primary" }
+                            : { label: "Passée", cls: "bg-secondary text-muted-foreground" };
+                    const count = s.participants?.length ?? 0;
+                    const pct = s.capaciteMax ? Math.round((count / s.capaciteMax) * 100) : 0;
+
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setSelectedSession(s)}
+                        className="w-full rounded-2xl border border-border bg-secondary/40 p-4 text-left transition-all hover:border-primary/30 hover:bg-card hover:shadow-[var(--shadow-soft)]"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <span
+                              className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${status.cls}`}
+                            >
+                              {status.label}
+                            </span>
+                            <h4 className="mt-1.5 truncate font-display text-[15px] font-bold leading-snug text-foreground">
+                              {s.formation?.titre || "Formation"}
+                            </h4>
+                          </div>
+                          <span className="shrink-0 rounded-lg bg-card px-2.5 py-1 text-[10px] font-bold text-primary shadow-[var(--shadow-soft)]">
+                            {s.formation?.type || "Session"}
+                          </span>
+                        </div>
+
+                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground">
+                          <span className="flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5" />
+                            {formatSessionTime(s.heureDebut, s.dateDebut)} -{" "}
+                            {formatSessionTime(s.heureFin, s.dateFin)}
+                          </span>
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <MapPin className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">{s.lieu || "Non défini"}</span>
+                          </span>
+                        </div>
+
+                        {!!s.capaciteMax && (
+                          <div className="mt-3 space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-muted-foreground">
+                                Inscrits :{" "}
+                                <strong className="font-semibold text-foreground">
+                                  {count} / {s.capaciteMax}
+                                </strong>
+                              </span>
+                              <span
+                                className={`font-semibold ${
+                                  pct >= 100
+                                    ? "text-rose-600"
+                                    : pct >= 90
+                                      ? "text-amber-600"
+                                      : "text-primary"
+                                }`}
+                              >
+                                {pct}%
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                              <div
+                                className={`h-full rounded-full ${
+                                  pct >= 100
+                                    ? "bg-rose-500"
+                                    : pct >= 90
+                                      ? "bg-amber-500"
+                                      : "bg-primary"
+                                }`}
+                                style={{ width: `${Math.min(pct, 100)}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-2.5">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                            <Users className="h-3.5 w-3.5" /> {count} inscrit
+                            {count !== 1 ? "s" : ""}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+                            Voir le détail <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
         )}
       </div>
 
@@ -459,8 +662,8 @@ function FormateurCalendrier() {
                         <div className="flex items-center gap-2 text-muted-foreground">
                           <Clock className="h-4 w-4 shrink-0" />
                           <span>
-                            {s.heureDebut || format(new Date(s.dateDebut), "HH:mm")} —{" "}
-                            {s.heureFin || format(new Date(s.dateFin), "HH:mm")}
+                            {formatSessionTime(s.heureDebut, s.dateDebut)} —{" "}
+                            {formatSessionTime(s.heureFin, s.dateFin)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-muted-foreground">

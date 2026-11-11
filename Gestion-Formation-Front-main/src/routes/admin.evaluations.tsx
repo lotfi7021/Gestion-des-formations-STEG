@@ -15,8 +15,9 @@ import {
   Monitor,
   UserCheck,
   ThumbsUp,
-  FileText,
   Building,
+  Percent,
+  Eye,
   type LucideIcon,
 } from "lucide-react";
 import { useState, useMemo } from "react";
@@ -100,8 +101,11 @@ function AdminEvaluationsPage() {
       }),
   });
 
-  const avg = (vals: (number | undefined | null)[]) => {
-    const nums = vals.filter((v): v is number => v != null);
+  const avg = (vals: (number | string | undefined | null)[]) => {
+    const nums = vals
+      .filter((v) => v != null)
+      .map((v) => Number(v))
+      .filter((v) => Number.isFinite(v));
     return nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : "—";
   };
 
@@ -154,10 +158,47 @@ function AdminEvaluationsPage() {
     return formateurs.filter((f) => ids.has(f.id));
   }, [formateurs, evaluations]);
 
+  const dimensionRows = stats
+    ? [
+        {
+          key: "avis",
+          label: "Avis sur la formation",
+          icon: BookOpen,
+          value: stats.avgAvis,
+          max: 4,
+          tint: "bg-primary",
+        },
+        {
+          key: "conditions",
+          label: "Conditions matérielles",
+          icon: Monitor,
+          value: stats.avgConditions,
+          max: 4,
+          tint: "bg-sky",
+        },
+        {
+          key: "formateur",
+          label: "Évaluation du formateur",
+          icon: UserCheck,
+          value: stats.avgFormateur,
+          max: 4,
+          tint: "bg-emerald-500",
+        },
+        {
+          key: "cfp",
+          label: "Appréciation CFP STIR",
+          icon: Building,
+          value: stats.avgCfpStir,
+          max: 5,
+          tint: "bg-amber-500",
+        },
+      ].filter((row) => row.value !== "—")
+    : [];
+
   return (
     <AdminShell
-      title="Évaluations"
-      subtitle="Analysez les retours des participants : notes, commentaires et taux de satisfaction pour chaque formation."
+      title="Suivi des évaluations & satisfaction"
+      subtitle="Retours à chaud des participants du CFP Bizerte : notes par dimension, commentaires et taux de recommandation par formation."
     >
       {isLoading ? (
         <div className="flex justify-center py-20">
@@ -165,200 +206,248 @@ function AdminEvaluationsPage() {
         </div>
       ) : (
         <>
-          <div className="mb-6 flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Filter className="h-3.5 w-3.5" /> Filtrer par
-            </div>
-            <select
-              value={formationFilter}
-              onChange={(e) => setFormationFilter(e.target.value)}
-              className="h-8 rounded-lg border border-border bg-card px-2.5 text-xs outline-none focus:ring-2 focus:ring-primary/30"
-            >
-              <option value="">Toutes les formations</option>
-              {formationOpts.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.titre}
-                </option>
-              ))}
-            </select>
-            <select
-              value={formateurFilter}
-              onChange={(e) => setFormateurFilter(e.target.value)}
-              className="h-8 rounded-lg border border-border bg-card px-2.5 text-xs outline-none focus:ring-2 focus:ring-primary/30"
-            >
-              <option value="">Tous les formateurs</option>
-              {formateurOpts.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.prenom} {f.nom}
-                </option>
-              ))}
-            </select>
-            {(formationFilter || formateurFilter) && (
-              <button
-                onClick={() => {
-                  setFormationFilter("");
-                  setFormateurFilter("");
-                }}
-                className="flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs text-muted-foreground hover:bg-secondary"
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                label: "Évaluations reçues",
+                value: stats?.total ?? 0,
+                hint: "Retours participants collectés",
+                icon: MessageSquareText,
+                tint: "bg-accent text-primary",
+              },
+              {
+                label: "Taux de succès",
+                value: stats?.successRate ?? "—",
+                hint: "Notes ≥ 4 / 5",
+                icon: ThumbsUp,
+                tint: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+              },
+              {
+                label: "Recommandation",
+                value: stats?.recommendRate ?? "—",
+                hint: "Recommandent cette formation",
+                icon: Percent,
+                tint: "bg-sky/15 text-sky",
+              },
+              {
+                label: "Moyenne générale",
+                value: `${stats?.avgNote ?? "—"} / 5`,
+                hint: "Satisfaction globale",
+                icon: Star,
+                tint: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+              },
+            ].map((k) => (
+              <div
+                key={k.label}
+                className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
               >
-                <X className="h-3 w-3" /> Réinitialiser
-              </button>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {k.label}
+                    </p>
+                    <p className="mt-2 font-display text-[30px] font-extrabold leading-none tabular-nums text-foreground">
+                      {k.value}
+                    </p>
+                  </div>
+                  <span
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${k.tint}`}
+                  >
+                    <k.icon className="h-5 w-5" />
+                  </span>
+                </div>
+                <p className="mt-3 border-t border-border pt-2.5 text-[11px] text-muted-foreground">
+                  {k.hint}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <Filter className="h-3.5 w-3.5" /> Filtrer par
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={formationFilter}
+                  onChange={(e) => setFormationFilter(e.target.value)}
+                  className="h-9 rounded-xl border border-border bg-background px-3 text-xs outline-none transition-shadow focus:border-sky focus:ring-[3px] focus:ring-sky/25"
+                >
+                  <option value="">Toutes les formations</option>
+                  {formationOpts.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.titre}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={formateurFilter}
+                  onChange={(e) => setFormateurFilter(e.target.value)}
+                  className="h-9 rounded-xl border border-border bg-background px-3 text-xs outline-none transition-shadow focus:border-sky focus:ring-[3px] focus:ring-sky/25"
+                >
+                  <option value="">Tous les formateurs</option>
+                  {formateurOpts.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.prenom} {f.nom}
+                    </option>
+                  ))}
+                </select>
+                {(formationFilter || formateurFilter) && (
+                  <button
+                    onClick={() => {
+                      setFormationFilter("");
+                      setFormateurFilter("");
+                    }}
+                    className="flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  >
+                    <X className="h-3 w-3" /> Réinitialiser
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {dimensionRows.length > 0 && (
+              <div className="grid gap-x-8 gap-y-4 border-b border-border px-5 py-5 md:grid-cols-2">
+                {dimensionRows.map((row) => {
+                  const numeric = Number(row.value);
+                  const width = Number.isFinite(numeric) ? (numeric / row.max) * 100 : 0;
+                  return (
+                    <div key={row.key}>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="flex items-center gap-2 font-semibold text-foreground">
+                          <span className="grid h-6 w-6 place-items-center rounded-md bg-secondary text-primary">
+                            <row.icon className="h-3 w-3" />
+                          </span>
+                          {row.label}
+                        </span>
+                        <span className="font-display font-bold tabular-nums text-foreground">
+                          {row.value}
+                          <span className="text-muted-foreground"> / {row.max}</span>
+                        </span>
+                      </div>
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
+                        <div
+                          className={`h-full rounded-full ${row.tint} transition-all duration-500`}
+                          style={{ width: `${Math.min(100, Math.max(2, width))}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {!evaluations || evaluations.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 py-20 text-center text-muted-foreground">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary">
+                  <MessageSquareText className="h-7 w-7 text-muted-foreground" />
+                </span>
+                <p className="font-display text-lg font-bold text-foreground">
+                  Aucune évaluation pour le moment
+                </p>
+                <p className="text-sm">Les évaluations des participants apparaîtront ici.</p>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_130px_150px_100px_80px] items-center gap-4 border-b border-border bg-secondary/60 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground max-lg:hidden">
+                  <span>Participant</span>
+                  <span>Formation</span>
+                  <span>Formateur</span>
+                  <span>Note</span>
+                  <span>Date</span>
+                  <span className="text-right">Détail</span>
+                </div>
+                <ul className="divide-y divide-border">
+                  {evaluations.map((e) => (
+                    <li
+                      key={e.id}
+                      className="grid grid-cols-1 items-center gap-2 px-5 py-3.5 text-sm transition-colors hover:bg-secondary/30 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_130px_150px_100px_80px] lg:gap-4"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-[10px] font-bold text-white">
+                          {e.participant?.prenom?.[0]}
+                          {e.participant?.nom?.[0]}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-foreground">
+                            {e.participant?.prenom} {e.participant?.nom}
+                          </p>
+                          {e.recommande && (
+                            <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+                              Recommande la formation
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-foreground">
+                          {e.session?.formation?.titre || "Formation inconnue"}
+                        </p>
+                        {e.commentaire && (
+                          <p className="truncate text-[11px] italic text-muted-foreground">
+                            "{e.commentaire}"
+                          </p>
+                        )}
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {e.formateur?.prenom} {e.formateur?.nom}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold tabular-nums text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                          <Star className="h-3 w-3 fill-current" />
+                          {e.note}
+                        </span>
+                        <StarRating
+                          value={e.note}
+                          className="h-3.5 w-3.5"
+                          emptyClassName="text-muted-foreground/15"
+                        />
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        {new Date(e.dateEvaluation).toLocaleDateString("fr-FR")}
+                      </p>
+                      <div className="flex justify-end">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1 rounded-lg text-xs"
+                          onClick={() => setSelectedEval(e)}
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Voir
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </div>
 
-          {stats && (
-            <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md border-t-[3px] border-t-primary">
-                <p className="text-[11px] uppercase tracking-widest text-primary">Évaluations</p>
-                <p className="mt-0.5 font-display text-2xl">{stats.total}</p>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md border-t-[3px] border-t-ochre">
-                <p className="text-[11px] uppercase tracking-widest text-ochre">Taux de succès</p>
-                <p className="mt-0.5 font-display text-2xl">{stats.successRate}</p>
-                <p className="text-[10px] text-muted-foreground">Notes ≥ 4/5</p>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md border-t-[3px] border-t-accent">
-                <p className="text-[11px] uppercase tracking-widest text-accent-foreground/70">
-                  Recommandation
-                </p>
-                <p className="mt-0.5 font-display text-2xl">{stats.recommendRate}</p>
-                <p className="text-[10px] text-muted-foreground">Recommandent cette formation</p>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md border-t-[3px] border-t-primary/50">
-                <p className="text-[11px] uppercase tracking-widest text-primary/60">
-                  Moy. générale
-                </p>
-                <p className="mt-0.5 font-display text-2xl">{stats.avgNote}</p>
-                <p className="text-[10px] text-muted-foreground">/5</p>
-              </div>
-            </div>
-          )}
-
-          {stats && stats.avgAvis !== "—" && (
-            <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
-                <div className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-primary" />
-                  <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-                    Avis formation
-                  </p>
-                </div>
-                <p className="mt-0.5 font-display text-2xl">{stats.avgAvis}</p>
-                <p className="text-[10px] text-muted-foreground">/4</p>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
-                <div className="flex items-center gap-2">
-                  <Monitor className="h-4 w-4 text-primary" />
-                  <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-                    Conditions
-                  </p>
-                </div>
-                <p className="mt-0.5 font-display text-2xl">{stats.avgConditions}</p>
-                <p className="text-[10px] text-muted-foreground">/4</p>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
-                <div className="flex items-center gap-2">
-                  <UserCheck className="h-4 w-4 text-primary" />
-                  <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-                    Formateur
-                  </p>
-                </div>
-                <p className="mt-0.5 font-display text-2xl">{stats.avgFormateur}</p>
-                <p className="text-[10px] text-muted-foreground">/4</p>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
-                <div className="flex items-center gap-2">
-                  <Building className="h-4 w-4 text-primary" />
-                  <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-                    CFP STIR
-                  </p>
-                </div>
-                <p className="mt-0.5 font-display text-2xl">{stats.avgCfpStir || "—"}</p>
-                <p className="text-[10px] text-muted-foreground">/5</p>
-              </div>
-            </div>
-          )}
-
-          {!evaluations || evaluations.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border py-20 text-center text-muted-foreground">
-              <MessageSquareText className="h-10 w-10" />
-              <p className="text-lg font-medium">Aucune évaluation pour le moment</p>
-              <p className="text-sm">Les évaluations des participants apparaîtront ici.</p>
-            </div>
-          ) : (
-            <>
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">
-                  {evaluations.length} évaluation{evaluations.length > 1 ? "s" : ""}
-                </p>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {evaluations.map((e) => (
-                  <div
-                    key={e.id}
-                    className="rounded-xl border border-border bg-card p-5 transition-shadow hover:shadow-md"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">
-                          {e.participant?.prenom} {e.participant?.nom}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {e.session?.formation?.titre || "Formation inconnue"}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <StarRating
-                          value={e.note}
-                          className="h-5 w-5"
-                          emptyClassName="text-muted-foreground/15"
-                        />
-                        <span className="font-display text-lg tabular-nums text-foreground">
-                          {e.note}
-                        </span>
-                      </div>
-                    </div>
-
-                    {e.commentaire && (
-                      <p className="mt-4 text-xs italic leading-relaxed text-muted-foreground/70 border-t border-border/50 pt-3">
-                        "{e.commentaire}"
-                      </p>
-                    )}
-
-                    <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-2 text-[11px] text-muted-foreground/50">
-                      <span>{new Date(e.dateEvaluation).toLocaleDateString("fr-FR")}</span>
-                      <div className="flex items-center gap-2">
-                        {e.formateur?.prenom} {e.formateur?.nom}
-                        {e.recommande && <span className="text-primary">· Recommandé</span>}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 gap-1 text-xs"
-                          onClick={() => setSelectedEval(e)}
-                        >
-                          <FileText className="h-3.5 w-3.5" />
-                          Détail
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
+          <p className="mt-3 text-[11px] text-muted-foreground">
+            {evaluations?.length ?? 0} évaluation{(evaluations?.length ?? 0) !== 1 ? "s" : ""}{" "}
+            affichée
+            {(evaluations?.length ?? 0) !== 1 ? "s" : ""}
+          </p>
         </>
       )}
 
       <Dialog open={!!selectedEval} onOpenChange={(o) => !o && setSelectedEval(null)}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Détail de l'évaluation</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+                <MessageSquareText className="h-4 w-4" />
+              </span>
+              Détail de l'évaluation
+            </DialogTitle>
           </DialogHeader>
 
           {selectedEval && (
             <div className="space-y-5">
-              <div className="rounded-lg bg-secondary/50 p-4">
-                <p className="font-medium">
+              <div className="rounded-xl bg-secondary/50 p-4">
+                <p className="font-semibold text-foreground">
                   {selectedEval.participant?.prenom} {selectedEval.participant?.nom}
                 </p>
                 <p className="text-sm text-muted-foreground">
@@ -382,8 +471,10 @@ function AdminEvaluationsPage() {
                 if (values.length === 0) return null;
                 return (
                   <div key={group.key}>
-                    <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-                      <group.icon className="h-4 w-4 text-primary" />
+                    <p className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                      <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-primary">
+                        <group.icon className="h-3.5 w-3.5" />
+                      </span>
                       {group.title}
                     </p>
                     <div className="space-y-1.5">
@@ -418,8 +509,10 @@ function AdminEvaluationsPage() {
 
               {selectedEval.noteCfpStir != null && (
                 <div>
-                  <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-                    <Building className="h-4 w-4 text-primary" />
+                  <p className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-primary">
+                      <Building className="h-3.5 w-3.5" />
+                    </span>
                     Appréciation CFP STIR
                   </p>
                   <StarRating
@@ -432,8 +525,8 @@ function AdminEvaluationsPage() {
 
               {selectedEval.commentaire && (
                 <div>
-                  <p className="mb-1 text-sm font-medium">Commentaire</p>
-                  <p className="rounded-lg bg-muted/30 p-3 text-sm italic leading-relaxed">
+                  <p className="mb-1 text-sm font-semibold">Commentaire</p>
+                  <p className="rounded-xl bg-muted/30 p-3 text-sm italic leading-relaxed">
                     "{selectedEval.commentaire}"
                   </p>
                 </div>
@@ -441,8 +534,8 @@ function AdminEvaluationsPage() {
 
               {selectedEval.pointsForts && (
                 <div>
-                  <p className="mb-1 text-sm font-medium">Points forts</p>
-                  <p className="rounded-lg bg-muted/30 p-3 text-sm leading-relaxed">
+                  <p className="mb-1 text-sm font-semibold">Points forts</p>
+                  <p className="rounded-xl bg-muted/30 p-3 text-sm leading-relaxed">
                     {selectedEval.pointsForts}
                   </p>
                 </div>
@@ -450,8 +543,8 @@ function AdminEvaluationsPage() {
 
               {selectedEval.pointsAmeliorer && (
                 <div>
-                  <p className="mb-1 text-sm font-medium">Points à améliorer</p>
-                  <p className="rounded-lg bg-muted/30 p-3 text-sm leading-relaxed">
+                  <p className="mb-1 text-sm font-semibold">Points à améliorer</p>
+                  <p className="rounded-xl bg-muted/30 p-3 text-sm leading-relaxed">
                     {selectedEval.pointsAmeliorer}
                   </p>
                 </div>

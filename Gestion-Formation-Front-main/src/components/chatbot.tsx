@@ -71,34 +71,34 @@ export function ChatBot() {
     <>
       <button
         onClick={() => setOpen(!open)}
-        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:bg-primary/90 hover:scale-105 active:scale-95"
+        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-lift)] transition-all hover:brightness-105 hover:scale-105 active:scale-95"
         title="Assistant steg_form"
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
       </button>
 
       {open && (
-        <div className="fixed bottom-24 right-6 z-50 flex w-80 flex-col rounded-2xl border border-border bg-card shadow-2xl sm:w-96">
-          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-              <Bot className="h-4 w-4 text-primary" />
+        <div className="fixed bottom-24 right-6 z-50 flex w-80 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-deep)] sm:w-96">
+          <div className="flex items-center gap-2.5 bg-primary px-4 py-3.5 text-primary-foreground">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
+              <Bot className="h-4 w-4 text-white" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-semibold text-foreground">Assistant steg_form</p>
-              <p className="text-[10px] text-muted-foreground">
-                {isAuthenticated && user ? user.role : "Non connecté"}
+              <p className="font-display text-sm font-bold text-white">Assistant steg_form</p>
+              <p className="text-[10px] text-white/80">
+                Support formation Bizerte · {isAuthenticated && user ? user.role : "Non connecté"}
               </p>
             </div>
             <button
               onClick={resetConversation}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/15 hover:text-white"
               title="Effacer la conversation"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="flex h-80 flex-col gap-2 overflow-y-auto p-3">
+          <div className="flex h-80 flex-col gap-2 overflow-y-auto bg-secondary/40 p-3">
             {messages.map((msg, i) => (
               <div
                 key={i}
@@ -146,7 +146,7 @@ export function ChatBot() {
                   isAuthenticated ? "Posez votre question..." : "Connectez-vous pour discuter"
                 }
                 disabled={!isAuthenticated || loading}
-                className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50"
+                className="flex-1 rounded-xl border border-border bg-secondary px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-[3px] focus:ring-ring/30 disabled:opacity-50"
               />
               <button
                 onClick={handleSend}

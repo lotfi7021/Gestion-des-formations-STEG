@@ -25,6 +25,13 @@ import {
   ArrowLeft,
   CheckCircle2,
   Hourglass,
+  BadgeCheck,
+  Clock,
+  ShieldCheck,
+  GraduationCap,
+  Phone,
+  Mail,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getFormation } from "@/lib/api/formations";
@@ -77,11 +84,11 @@ function FormationPage() {
   if (isLoading) {
     return (
       <PageShell>
-        <div className="mx-auto max-w-7xl px-6 pt-12">
-          <div className="skeleton h-5 w-32 rounded-lg" />
-          <div className="mt-6 grid gap-10 lg:grid-cols-12">
-            <div className="skeleton aspect-[16/10] rounded-2xl lg:col-span-7" />
-            <div className="space-y-4 lg:col-span-5">
+        <div className="mx-auto max-w-[1440px] px-6 pt-8">
+          <div className="skeleton h-5 w-48 rounded-lg" />
+          <div className="mt-6 grid gap-8 lg:grid-cols-12">
+            <div className="skeleton aspect-[16/10] rounded-2xl lg:col-span-8" />
+            <div className="space-y-4 lg:col-span-4">
               <div className="skeleton h-4 w-28 rounded-lg" />
               <div className="skeleton h-12 w-full rounded-xl" />
               <div className="skeleton h-24 w-full rounded-xl" />
@@ -122,18 +129,67 @@ function FormationPage() {
     { title: "Programme", body: formation.programme, icon: ClipboardList },
   ].filter((sec) => sec.body);
 
+  const typeLabel = formation.type
+    ? String(formation.type).charAt(0).toUpperCase() + String(formation.type).slice(1)
+    : "Catalogue";
+
   return (
     <PageShell>
-      <section className="mx-auto max-w-7xl px-6 pt-12">
-        <Link
-          to="/catalogue"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
-        >
-          <ArrowLeft className="h-4 w-4" /> Catalogue
-        </Link>
-        <div className="mt-6 grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7 animate-fade-up">
-            <div className="card-sheen group relative aspect-[16/10] overflow-hidden rounded-2xl shadow-[var(--shadow-soft)]">
+      <section className="mx-auto max-w-[1440px] px-6 pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <nav className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Link to="/" className="transition-colors hover:text-primary">
+              Accueil
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            <Link to="/catalogue" className="transition-colors hover:text-primary">
+              Catalogue opérationnel
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            <span>{formation.categorie || "Formations"}</span>
+            <ChevronRight className="h-3 w-3" />
+            <span className="max-w-[220px] truncate font-medium text-foreground">
+              {formation.titre}
+            </span>
+          </nav>
+          <span className="text-[11px] font-semibold text-muted-foreground">
+            RÉF. INTERNE · {id.slice(0, 8).toUpperCase()}
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+            <ShieldCheck className="h-3.5 w-3.5" /> Formation habilitante STEG
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-[10px] font-semibold text-muted-foreground">
+            <BadgeCheck className="h-3.5 w-3.5 text-primary" /> Agrément CNFCPP
+          </span>
+          {formation.dureeEnJours ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-[10px] font-semibold text-muted-foreground">
+              <Clock className="h-3.5 w-3.5 text-primary" /> {formation.dureeEnJours} jour
+              {formation.dureeEnJours > 1 ? "s" : ""}
+            </span>
+          ) : null}
+          <Link
+            to="/catalogue"
+            className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            <ArrowLeft className="h-4 w-4" /> Retour au catalogue
+          </Link>
+        </div>
+
+        <h1 className="mt-3 max-w-4xl font-display text-[30px] font-extrabold leading-tight tracking-tight text-foreground md:text-[38px]">
+          {formation.titre}
+        </h1>
+        <p className="mt-2 max-w-3xl text-[13px] leading-relaxed text-muted-foreground">
+          {formation.description}
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-6 pt-6">
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-8">
+            <div className="group relative aspect-[16/9] overflow-hidden rounded-2xl border border-border shadow-[var(--shadow-soft)]">
               {formation.imageUrl ? (
                 <img
                   src={`${API_URL}${formation.imageUrl}`}
@@ -141,238 +197,285 @@ function FormationPage() {
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 to-sky/25">
-                  <span className="font-display text-6xl text-muted-foreground/20">
+                <div className="flex h-full w-full items-center justify-center bg-primary/10">
+                  <div className="paper-grain absolute inset-0 opacity-40" />
+                  <span className="relative font-display text-6xl font-bold text-primary/20">
                     {formation.titre[0]}
                   </span>
                 </div>
               )}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
               <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-                <Badge className="border-transparent bg-card/90 text-foreground backdrop-blur">
+                <Badge className="border-transparent bg-card/95 text-primary shadow-sm backdrop-blur">
                   {formation.categorie || "Général"}
                 </Badge>
-                {formation.type && (
-                  <Badge
-                    variant="outline"
-                    className="capitalize border-white/40 bg-black/20 text-white backdrop-blur"
+                <Badge className="border-transparent bg-primary text-primary-foreground shadow-sm">
+                  {typeLabel}
+                </Badge>
+              </div>
+              <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/40 px-2.5 py-1 backdrop-blur">
+                  <MapPin className="h-3.5 w-3.5" /> Campus CFP Bizerte
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/40 px-2.5 py-1 backdrop-blur">
+                  <GraduationCap className="h-3.5 w-3.5" /> Attestation certifiée
+                </span>
+              </div>
+            </div>
+
+            {sections.length > 0 && (
+              <div className="grid gap-4 md:grid-cols-2">
+                {sections.map((sec) => (
+                  <div
+                    key={sec.title}
+                    className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
                   >
-                    {formation.type}
-                  </Badge>
+                    <h3 className="flex items-center gap-2.5 font-display text-[15px] font-bold">
+                      <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-primary">
+                        <sec.icon className="h-4 w-4" />
+                      </span>
+                      {sec.title}
+                    </h3>
+                    <p className="mt-3 whitespace-pre-line text-[12px] leading-relaxed text-muted-foreground">
+                      {sec.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-foreground">
+                    Prochaines sessions disponibles
+                  </h2>
+                  <p className="text-[11px] text-muted-foreground">
+                    Centre de Formation Professionnelle de Bizerte
+                  </p>
+                </div>
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-semibold text-primary">
+                  {sessions.length} session{sessions.length !== 1 ? "s" : ""}
+                </span>
+              </div>
+
+              <div className="space-y-3 p-4">
+                {sessions.length === 0 && (
+                  <div className="rounded-xl border border-dashed border-border bg-background p-10 text-center text-sm text-muted-foreground">
+                    Aucune session programmée pour l'instant.
+                  </div>
                 )}
-              </div>
-            </div>
-          </div>
-          <div
-            className="lg:col-span-5 animate-fade-up"
-            style={{ ["--anim-delay" as string]: "100ms" }}
-          >
-            <div className="text-xs uppercase tracking-widest text-primary">
-              {formation.categorie || "Général"}
-            </div>
-            <h1 className="mt-3 font-display text-4xl text-gradient-brand md:text-5xl">
-              {formation.titre}
-            </h1>
-            <p className="mt-4 leading-relaxed text-muted-foreground">{formation.description}</p>
-            <div className="mt-8 grid grid-cols-3 gap-3">
-              {[
-                {
-                  label: "Niveau",
-                  value: formation.type
-                    ? String(formation.type).charAt(0).toUpperCase() +
-                      String(formation.type).slice(1)
-                    : "—",
-                },
-                {
-                  label: "Durée",
-                  value: `${formation.dureeEnJours} jour${formation.dureeEnJours > 1 ? "s" : ""}`,
-                },
-                {
-                  label: "Tarif",
-                  value: formation.tarif ? `${formation.tarif} DT` : "Sur devis",
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-xl border border-border bg-card p-3 text-center shadow-[var(--shadow-soft)] transition-colors hover:border-primary/30"
-                >
-                  <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    {item.label}
-                  </div>
-                  <div className="mt-1 text-sm font-semibold">{item.value}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {sections.length > 0 && (
-        <section className="mx-auto mt-16 max-w-7xl px-6">
-          <div className="grid gap-6 md:grid-cols-2">
-            {sections.map((sec, i) => (
-              <div
-                key={sec.title}
-                style={{ ["--anim-delay" as string]: `${i * 60}ms` }}
-                className="card-sheen animate-fade-up rounded-2xl p-6 shadow-[var(--shadow-soft)]"
-              >
-                <h3 className="flex items-center gap-2 font-display text-xl">
-                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
-                    <sec.icon className="h-4 w-4" />
-                  </span>
-                  {sec.title}
-                </h3>
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
-                  {sec.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-3xl">Prochaines sessions</h2>
-          <span className="rounded-full bg-secondary/60 px-3 py-1 text-xs font-medium text-muted-foreground">
-            {sessions.length} session{sessions.length !== 1 ? "s" : ""}
-          </span>
-        </div>
-        <div className="mt-8 space-y-4">
-          {sessions.length === 0 && (
-            <div className="paper-grain rounded-2xl border border-dashed border-border bg-card p-10 text-center text-muted-foreground">
-              Aucune session programmée pour l'instant.
-            </div>
-          )}
-          {sessions.map((s, idx) => {
-            const formateur = s.formateurs?.[0];
-            const enrolled = s.participants?.some((p: { id: string }) => p.id === user?.id);
-            const count = s.participants?.length || 0;
-            const maxCap = s.capaciteMax || formation.capaciteMax;
-            const full = maxCap ? count >= maxCap : false;
-            const d = new Date(s.dateDebut);
-            const months = [
-              "JAN",
-              "FÉV",
-              "MAR",
-              "AVR",
-              "MAI",
-              "JUI",
-              "JUL",
-              "AOÛ",
-              "SEP",
-              "OCT",
-              "NOV",
-              "DÉC",
-            ];
-            return (
-              <div
-                key={s.id}
-                style={{ ["--anim-delay" as string]: `${idx * 60}ms` }}
-                className="group flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[var(--shadow-lift)] animate-fade-up sm:flex-row sm:items-center"
-              >
-                <div className="hidden shrink-0 overflow-hidden rounded-xl border border-primary/20 bg-primary/5 p-3 text-center sm:block">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-primary">
-                    {months[d.getMonth()]}
-                  </div>
-                  <div className="font-display text-3xl leading-tight text-primary">
-                    {d.getDate()}
-                  </div>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-sm">
-                    <span className="flex items-center gap-1.5 text-muted-foreground">
-                      <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
-                        <Calendar className="h-3.5 w-3.5" />
-                      </span>
-                      {fmtDate(s.dateDebut)} — {fmtDate(s.dateFin)}
-                    </span>
-                    <span className="flex items-center gap-1.5 text-muted-foreground">
-                      <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
-                        <MapPin className="h-3.5 w-3.5" />
-                      </span>
-                      {s.lieu || "Distanciel"}
-                    </span>
-                    <span className="flex items-center gap-1.5 text-muted-foreground">
-                      <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
-                        <Users className="h-3.5 w-3.5" />
-                      </span>
-                      {count}
-                      {maxCap ? `/${maxCap}` : ""} inscrit{count !== 1 ? "s" : ""}
-                    </span>
-                  </div>
-                  <div className="mt-2 text-sm">
-                    {formateur ? (
-                      <span className="text-muted-foreground">
-                        Avec{" "}
-                        <span className="font-medium text-foreground">
-                          {formateur.prenom} {formateur.nom}
+                {sessions.map((s) => {
+                  const formateur = s.formateurs?.[0];
+                  const enrolled = s.participants?.some((p: { id: string }) => p.id === user?.id);
+                  const count = s.participants?.length || 0;
+                  const maxCap = s.capaciteMax || formation.capaciteMax;
+                  const full = maxCap ? count >= maxCap : false;
+                  const pct = maxCap ? Math.min(100, Math.round((count / maxCap) * 100)) : 0;
+                  const d = new Date(s.dateDebut);
+                  const now = new Date();
+                  const upcoming = d >= now;
+                  return (
+                    <div
+                      key={s.id}
+                      className={`rounded-xl border p-4 transition-colors ${
+                        enrolled
+                          ? "border-primary/25 bg-primary/[0.04]"
+                          : "border-border bg-background hover:border-primary/25"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                            SESSION #{s.id.slice(0, 6).toUpperCase()}
+                          </span>
+                          {s.isCancelled ? (
+                            <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
+                              Annulée
+                            </span>
+                          ) : !upcoming ? (
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                              Terminée
+                            </span>
+                          ) : full ? (
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                              Complet
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                              Inscriptions ouvertes
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-display text-sm font-bold text-foreground">
+                          {fmtDate(s.dateDebut)} — {fmtDate(s.dateFin)}
                         </span>
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground/60 italic">Formateur à définir</span>
-                    )}
-                  </div>
-                  {maxCap ? (
-                    <div className="mt-3 flex items-center gap-3">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
-                        <div
-                          className={`h-full rounded-full transition-all ${full ? "bg-destructive" : "bg-gradient-to-r from-primary to-sky"}`}
-                          style={{
-                            width: `${Math.min(100, Math.round((count / maxCap) * 100))}%`,
-                          }}
-                        />
                       </div>
-                      <span className="text-xs text-muted-foreground">
-                        {Math.round((count / maxCap) * 100)}%
-                      </span>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 text-primary" />
+                          {s.lieu || "Distanciel"}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Users className="h-3.5 w-3.5 text-primary" />
+                          {formateur
+                            ? `${formateur.prenom} ${formateur.nom}`
+                            : "Formateur à définir"}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 text-primary" />
+                          {count}
+                          {maxCap ? `/${maxCap}` : ""} inscrit{count !== 1 ? "s" : ""}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-4">
+                        {maxCap ? (
+                          <div className="flex min-w-[160px] flex-1 items-center gap-2">
+                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                              <div
+                                className={`h-full rounded-full ${
+                                  full ? "bg-destructive" : "bg-emerald-500"
+                                }`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                            <span className="w-9 text-right text-[10px] font-semibold text-muted-foreground">
+                              {pct}%
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex-1" />
+                        )}
+
+                        <div className="shrink-0">
+                          {enrolled ? (
+                            <div className="flex items-center gap-2">
+                              <Badge className="rounded-full border-primary/20 bg-primary/10 text-primary">
+                                <CheckCircle2 className="mr-1 h-3 w-3" /> Inscrit
+                              </Badge>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="gap-1.5 rounded-lg"
+                                asChild
+                              >
+                                <Link to="/evaluation/$sessionId" params={{ sessionId: s.id }}>
+                                  <Star className="h-3.5 w-3.5" /> Évaluer
+                                </Link>
+                              </Button>
+                            </div>
+                          ) : full ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled
+                              className="rounded-lg bg-transparent"
+                            >
+                              Liste d'attente
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="brand"
+                              className="gap-1.5 rounded-lg px-4"
+                              disabled={enrollMutation.isPending}
+                              onClick={() => handleEnroll(s.id, formation.tarif || 0)}
+                            >
+                              {enrollMutation.isPending ? "..." : "S'inscrire"}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  ) : null}
+                  );
+                })}
+              </div>
+            </div>
+
+            {user?.role === "participant" &&
+              sessions.some((s) =>
+                s.participants?.some((p: { id: string }) => p.id === user?.id),
+              ) && <FormationAiAssistant formationId={id} formationTitre={formation.titre} />}
+          </div>
+
+          {/* Rail d'inscription */}
+          <aside className="lg:col-span-4">
+            <div className="space-y-4 lg:sticky lg:top-20">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+                <h2 className="font-display text-base font-bold text-foreground">
+                  Fiche formation
+                </h2>
+                <div className="mt-3 space-y-2">
+                  <div className="flex items-start justify-between rounded-lg bg-secondary px-3 py-2.5">
+                    <span className="inline-flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+                      <Users className="h-3.5 w-3.5 text-primary" /> Public cible
+                    </span>
+                    <span className="text-right text-[11px] font-semibold text-foreground">
+                      {typeLabel}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between rounded-lg bg-secondary px-3 py-2.5">
+                    <span className="inline-flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+                      <Clock className="h-3.5 w-3.5 text-primary" /> Volume horaire
+                    </span>
+                    <span className="text-right text-[11px] font-semibold text-foreground">
+                      {formation.dureeEnJours ?? "—"} jour
+                      {(formation.dureeEnJours ?? 0) > 1 ? "s" : ""}
+                      {formation.dureeEnHeures ? ` (${formation.dureeEnHeures} h)` : ""}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between rounded-lg bg-secondary px-3 py-2.5">
+                    <span className="inline-flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+                      <Wallet className="h-3.5 w-3.5 text-primary" /> Tarif conventionné
+                    </span>
+                    <span className="text-right text-[11px] font-bold text-primary">
+                      {formation.tarif ? `${formation.tarif} DT` : "Sur devis"}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between rounded-lg bg-secondary px-3 py-2.5">
+                    <span className="inline-flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+                      <Users className="h-3.5 w-3.5 text-primary" /> Capacité max.
+                    </span>
+                    <span className="text-right text-[11px] font-semibold text-foreground">
+                      {formation.capaciteMax ? `${formation.capaciteMax} stagiaires` : "—"}
+                    </span>
+                  </div>
                 </div>
-                <div className="shrink-0">
-                  {enrolled ? (
-                    <div className="flex items-center gap-2">
-                      <Badge className="rounded-full border-primary/20 bg-primary/10 text-primary">
-                        <CheckCircle2 className="mr-1 h-3 w-3" /> Inscrit
-                      </Badge>
-                      <Button variant="outline" size="sm" className="gap-1.5 rounded-xl" asChild>
-                        <Link to="/evaluation/$sessionId" params={{ sessionId: s.id }}>
-                          <Star className="h-4 w-4" /> Évaluer
-                        </Link>
-                      </Button>
-                    </div>
-                  ) : full ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled
-                      className="rounded-xl bg-transparent"
-                    >
-                      Complet
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      className="rounded-xl shadow-[var(--shadow-soft)] transition-all hover:shadow-[var(--shadow-glow)]"
-                      disabled={enrollMutation.isPending}
-                      onClick={() => handleEnroll(s.id, formation.tarif || 0)}
-                    >
-                      {enrollMutation.isPending ? "..." : "S'inscrire"}
-                    </Button>
-                  )}
+
+                <div className="mt-4 rounded-xl border border-primary/15 bg-primary/[0.04] p-3.5">
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
+                    <ShieldCheck className="h-4 w-4" /> Paiement en espèces à la caisse
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                    Après validation de la demande, réglez les frais au guichet du CFP Bizerte muni
+                    de votre matricule STEG.
+                  </p>
+                </div>
+
+                <div className="mt-4 space-y-2 border-t border-border pt-4 text-[11px]">
+                  <p className="font-semibold text-foreground">Contact responsable pédagogique</p>
+                  <a
+                    href="tel:+21672431000"
+                    className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    <Phone className="h-3.5 w-3.5 text-primary" /> +216 72 431 000 (Poste 450)
+                  </a>
+                  <a
+                    href="mailto:cfp.bizerte@steg.com.tn"
+                    className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    <Mail className="h-3.5 w-3.5 text-primary" /> cfp.bizerte@steg.com.tn
+                  </a>
                 </div>
               </div>
-            );
-          })}
+            </div>
+          </aside>
         </div>
       </section>
 
-      {/* Assistant IA — visible uniquement pour les participants inscrits */}
-      {user?.role === "participant" &&
-        sessions.some((s) => s.participants?.some((p: { id: string }) => p.id === user?.id)) && (
-          <section className="mx-auto max-w-7xl px-6 pb-16">
-            <FormationAiAssistant formationId={id} formationTitre={formation.titre} />
-          </section>
-        )}
+      <div className="h-10" />
 
       <Dialog open={paymentDialog !== null} onOpenChange={() => setPaymentDialog(null)}>
         <DialogContent>
@@ -389,7 +492,7 @@ function FormationPage() {
                 devez effectuer le paiement en <strong>espèces</strong>.
               </p>
               <div className="overflow-hidden rounded-xl border border-primary/20">
-                <div className="bg-gradient-to-r from-primary to-sky px-4 py-2">
+                <div className="bg-primary px-4 py-2">
                   <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary-foreground">
                     <Hourglass className="h-3.5 w-3.5" /> Récapitulatif
                   </span>

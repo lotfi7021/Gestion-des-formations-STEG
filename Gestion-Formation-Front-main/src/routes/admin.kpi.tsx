@@ -119,7 +119,7 @@ function safeNum(v: unknown, fallback = 0) {
 
 function statusColor(value: number, thresholds: { pass: number; warn: number }) {
   const v = safeNum(value);
-  if (v >= thresholds.pass) return "text-blue-600 dark:text-blue-400";
+  if (v >= thresholds.pass) return "text-primary dark:text-sky";
   if (v >= thresholds.warn) return "text-amber-600 dark:text-amber-400";
   return "text-red-600 dark:text-red-400";
 }
@@ -129,7 +129,7 @@ function statusBadge(value: number, thresholds: { pass: number; warn: number }) 
   if (v >= thresholds.pass)
     return {
       label: "Atteint",
-      class: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+      class: "bg-primary/10 text-primary dark:bg-primary/15 dark:text-sky",
     };
   if (value >= thresholds.warn)
     return {
@@ -157,7 +157,7 @@ function interpretationLabel(value: number, type: "formateur" | "conditions" | "
 
 function interpretationColor(value: number) {
   const v = safeNum(value);
-  if (v >= 70) return "text-blue-600 dark:text-blue-400";
+  if (v >= 70) return "text-primary dark:text-sky";
   if (v >= 40) return "text-amber-600 dark:text-amber-400";
   return "text-red-600 dark:text-red-400";
 }
@@ -187,16 +187,20 @@ function KpiCard({
   const stat = isValid ? statusBadge(numVal, { pass: target, warn: target * 0.6 }) : null;
   return (
     <>
-      <div className="rounded-xl border border-border bg-card p-5 transition-shadow hover:shadow-md">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
         <div className="flex items-start justify-between">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">{title}</p>
-            <p className="mt-1 font-display text-3xl tabular-nums">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+              {title}
+            </p>
+            <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">
               {isValid ? `${numVal}${unit}` : "—"}
             </p>
             {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
           </div>
-          <Icon className="h-5 w-5 shrink-0 text-muted-foreground/40" />
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+            <Icon className="h-5 w-5" />
+          </span>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-2 text-xs">
           <span className="text-muted-foreground">
@@ -207,14 +211,14 @@ function KpiCard({
             {formulaRows && (
               <button
                 onClick={() => setOpen(true)}
-                className="rounded-md p-1 text-muted-foreground/40 transition-colors hover:bg-secondary hover:text-foreground"
+                className="rounded-lg p-1 text-muted-foreground/60 transition-colors hover:bg-secondary hover:text-foreground"
                 title="Voir le détail du calcul"
               >
                 <Info className="h-3.5 w-3.5" />
               </button>
             )}
             {stat && (
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${stat.class}`}>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${stat.class}`}>
                 {stat.label}
               </span>
             )}
@@ -225,16 +229,18 @@ function KpiCard({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>{detailTitle || `Calcul — ${title}`}</DialogTitle>
+              <DialogTitle className="font-display text-lg font-bold">
+                {detailTitle || `Calcul — ${title}`}
+              </DialogTitle>
             </DialogHeader>
             <div className="space-y-2">
               {formulaRows.map((row, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between rounded-lg bg-muted/30 px-4 py-2.5 text-sm"
+                  className="flex items-center justify-between rounded-xl bg-muted/30 px-4 py-2.5 text-sm"
                 >
                   <span className="text-muted-foreground">{row.label}</span>
-                  <span className="font-medium tabular-nums text-foreground">{row.value}</span>
+                  <span className="font-semibold tabular-nums text-foreground">{row.value}</span>
                 </div>
               ))}
             </div>
@@ -523,13 +529,13 @@ type SemesterData = {
 function SemesterCard({ sem }: { sem: SemesterData }) {
   const [semOpen, setSemOpen] = useState(false);
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-display text-lg">{sem.label}</h3>
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="font-display text-lg font-bold">{sem.label}</h3>
         {sem.sessions.length > 0 && (
           <button
             onClick={() => setSemOpen(true)}
-            className="rounded-md p-1 text-muted-foreground/40 transition-colors hover:bg-secondary hover:text-foreground"
+            className="rounded-lg p-1 text-muted-foreground/60 transition-colors hover:bg-secondary hover:text-foreground"
             title="Détail des calculs"
           >
             <Info className="h-4 w-4" />
@@ -615,7 +621,9 @@ function SemesterCard({ sem }: { sem: SemesterData }) {
       <Dialog open={semOpen} onOpenChange={setSemOpen}>
         <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Détail — {sem.label}</DialogTitle>
+            <DialogTitle className="font-display text-lg font-bold">
+              Détail — {sem.label}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <table className="w-full text-left text-xs">
@@ -655,8 +663,8 @@ function SemesterCard({ sem }: { sem: SemesterData }) {
                 </tr>
               </tfoot>
             </table>
-            <div className="rounded-lg bg-muted/30 p-3 text-xs text-muted-foreground">
-              <p className="font-medium text-foreground mb-1">Formules</p>
+            <div className="rounded-xl bg-muted/30 p-3 text-xs text-muted-foreground">
+              <p className="mb-1 font-semibold text-foreground">Formules</p>
               <p>MSC = Σ(score conditions / session) / nb sessions × 25</p>
               <p>MSF-Formateur = Σ(score formateur / session) / nb sessions × 25</p>
               <p>MSF = Σ(taux évaluation) / nb sessions</p>
@@ -725,16 +733,16 @@ function GrilleCard({
   const title =
     type === "formateur" ? "Formateur" : type === "conditions" ? "Conditions" : "Formation";
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <Icon className="h-5 w-5 text-primary" />
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-primary">
+            <Icon className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-medium">{title}</p>
+            <p className="text-sm font-semibold text-foreground">{title}</p>
             <p
-              className={`text-2xl font-display tabular-nums ${avgVal != null ? interpretationColor(avgVal) : "text-muted-foreground"}`}
+              className={`font-display text-2xl font-extrabold tabular-nums ${avgVal != null ? interpretationColor(avgVal) : "text-muted-foreground"}`}
             >
               {avgVal != null ? `${Math.round(avgVal)}%` : "—"}
             </p>
@@ -743,7 +751,7 @@ function GrilleCard({
         {hasData && (
           <button
             onClick={() => setInterpOpen(true)}
-            className="rounded-md p-1 text-muted-foreground/40 transition-colors hover:bg-secondary hover:text-foreground"
+            className="rounded-lg p-1 text-muted-foreground/60 transition-colors hover:bg-secondary hover:text-foreground"
             title="Voir le détail par session"
           >
             <Info className="h-4 w-4" />
@@ -777,11 +785,11 @@ function GrilleCard({
       <Dialog open={interpOpen} onOpenChange={setInterpOpen}>
         <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Détail — {title}</DialogTitle>
+            <DialogTitle className="font-display text-lg font-bold">Détail — {title}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="rounded-lg bg-primary/5 p-3 text-xs text-muted-foreground">
-              <p className="font-medium text-foreground mb-1">Formule de calcul</p>
+            <div className="rounded-xl bg-accent/60 p-3 text-xs text-muted-foreground">
+              <p className="mb-1 font-semibold text-foreground">Formule de calcul</p>
               {type === "formateur" && (
                 <>
                   <p>1. Score / participant = moyenne des 4 critères formateur (note 1-4)</p>
@@ -825,17 +833,17 @@ function GrilleCard({
                       : s.scoreFormation) ?? 0;
                 const formationId = s.sessionId ? sessionMap.get(s.sessionId)?.formation?.id : null;
                 return (
-                  <div key={s.sessionId} className="rounded-lg bg-muted/30 px-4 py-2.5 text-sm">
+                  <div key={s.sessionId} className="rounded-xl bg-muted/30 px-4 py-2.5 text-sm">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-muted-foreground font-medium truncate">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="truncate font-medium text-muted-foreground">
                           {s.formationTitle}
                         </span>
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex shrink-0 items-center gap-1">
                           {formationId && (
                             <Link
                               to="/admin/formations"
-                              className="rounded p-0.5 text-muted-foreground/40 hover:text-primary transition-colors"
+                              className="rounded p-0.5 text-muted-foreground/60 transition-colors hover:text-primary"
                               title="Voir la formation"
                             >
                               <BookOpen className="h-3 w-3" />
@@ -843,14 +851,14 @@ function GrilleCard({
                           )}
                           <Link
                             to="/admin/sessions"
-                            className="rounded p-0.5 text-muted-foreground/40 hover:text-primary transition-colors"
+                            className="rounded p-0.5 text-muted-foreground/60 transition-colors hover:text-primary"
                             title="Voir la session"
                           >
                             <CalendarDays className="h-3 w-3" />
                           </Link>
                           <Link
                             to="/admin/formateurs"
-                            className="rounded p-0.5 text-muted-foreground/40 hover:text-primary transition-colors"
+                            className="rounded p-0.5 text-muted-foreground/60 transition-colors hover:text-primary"
                             title="Voir le formateur"
                           >
                             <GraduationCap className="h-3 w-3" />
@@ -858,7 +866,7 @@ function GrilleCard({
                         </div>
                       </div>
                       <span
-                        className={`font-medium tabular-nums shrink-0 ${interpretationColor(val)}`}
+                        className={`shrink-0 font-semibold tabular-nums ${interpretationColor(val)}`}
                       >
                         {Math.round(val)}%
                       </span>
@@ -871,7 +879,7 @@ function GrilleCard({
                 );
               })}
             </div>
-            <div className="flex items-center justify-between rounded-lg border border-border px-4 py-2.5 text-sm font-medium">
+            <div className="flex items-center justify-between rounded-xl border border-border px-4 py-2.5 text-sm font-semibold">
               <span>Moyenne générale</span>
               <span
                 className={`tabular-nums ${avgVal != null ? interpretationColor(avgVal) : "text-muted-foreground"}`}
@@ -879,8 +887,8 @@ function GrilleCard({
                 {avgVal != null ? `${Math.round(avgVal)}%` : "—"}
               </span>
             </div>
-            <div className="rounded-lg bg-muted/30 p-3 text-xs text-muted-foreground">
-              <p className="font-medium text-foreground mb-1">Seuils d'interprétation</p>
+            <div className="rounded-xl bg-muted/30 p-3 text-xs text-muted-foreground">
+              <p className="mb-1 font-semibold text-foreground">Seuils d'interprétation</p>
               <p>
                 ≥ 70% :{" "}
                 {type === "formateur" ? "Retenu" : type === "conditions" ? "Performant" : "Réussie"}
@@ -921,8 +929,8 @@ function AdminKPIPage() {
   if (evLoading) {
     return (
       <AdminShell
-        title="KPI Formations"
-        subtitle="Indicateurs clés de performance — Barème IT-CFP-002"
+        title="Tableau de bord KPI — Audit IT-CFP"
+        subtitle="Indicateurs de performance pédagogique · barème IT-CFP-002 (indice 02, 15/05/2026)"
       >
         <div className="flex justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -1091,13 +1099,13 @@ function AdminKPIPage() {
 
   return (
     <AdminShell
-      title="KPI Formations"
-      subtitle="Indicateurs clés de performance — Conforme au barème IT-CFP-002 (indice 02, 15/05/2026)"
+      title="Tableau de bord KPI — Audit IT-CFP"
+      subtitle="Indicateurs de performance pédagogique · barème IT-CFP-002 (indice 02, 15/05/2026)"
       actions={
         sessionsWithData.length > 0 ? (
           <button
             onClick={() => exportToExcel(sessionsWithData, currentYear)}
-            className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-[var(--shadow-soft)] transition-colors hover:bg-secondary"
           >
             <FileDown className="h-4 w-4" />
             Exporter Excel
@@ -1108,7 +1116,7 @@ function AdminKPIPage() {
       <div className="space-y-10">
         {/* SECTION: Vue d'ensemble */}
         <section>
-          <h2 className="mb-5 flex items-center gap-2 font-display text-xl">
+          <h2 className="mb-5 flex items-center gap-2 font-display text-xl font-bold">
             <BarChart3 className="h-5 w-5 text-primary" />
             Vue d'ensemble {currentYear}
           </h2>
@@ -1203,7 +1211,7 @@ function AdminKPIPage() {
 
         {/* SECTION: Moyennes semestrielles */}
         <section>
-          <h2 className="mb-5 flex items-center gap-2 font-display text-xl">
+          <h2 className="mb-5 flex items-center gap-2 font-display text-xl font-bold">
             <TrendingUp className="h-5 w-5 text-primary" />
             Moyennes semestrielles
           </h2>
@@ -1216,7 +1224,7 @@ function AdminKPIPage() {
 
         {/* SECTION: Grille d'interprétation */}
         <section>
-          <h2 className="mb-5 flex items-center gap-2 font-display text-xl">
+          <h2 className="mb-5 flex items-center gap-2 font-display text-xl font-bold">
             <AlertTriangle className="h-5 w-5 text-primary" />
             Grille d'interprétation — Évaluations par session
           </h2>
@@ -1234,7 +1242,7 @@ function AdminKPIPage() {
 
         {/* SECTION: Détail par session */}
         <section>
-          <h2 className="mb-5 flex items-center gap-2 font-display text-xl">
+          <h2 className="mb-5 flex items-center gap-2 font-display text-xl font-bold">
             <BookOpen className="h-5 w-5 text-primary" />
             Détail par session
             <span className="ml-auto text-sm font-normal text-muted-foreground">
@@ -1242,44 +1250,44 @@ function AdminKPIPage() {
             </span>
           </h2>
 
-          <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/50">
-                  <th className="sticky left-0 bg-muted/50 px-4 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                <tr className="border-b border-border bg-secondary/60">
+                  <th className="sticky left-0 bg-secondary/60 px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Formation
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Formateur
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Date
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Prévus
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Réels
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Participation
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Conditions
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Formateur
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Formation
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Satisf.
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Réussite
                   </th>
-                  <th className="px-3 py-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Interprétation
                   </th>
                 </tr>
@@ -1358,13 +1366,13 @@ function AdminKPIPage() {
         {/* SECTION: Synthèse des non-conformités */}
         {sessionsWithData.length > 0 && (
           <section>
-            <h2 className="mb-5 flex items-center gap-2 font-display text-xl">
+            <h2 className="mb-5 flex items-center gap-2 font-display text-xl font-bold">
               <AlertTriangle className="h-5 w-5 text-primary" />
               Synthèse des alertes
             </h2>
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-border bg-card p-5">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-medium">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
                   <XCircle className="h-4 w-4 text-red-500" />
                   Formateurs non retenus (&lt; 40%)
                 </h3>
@@ -1390,8 +1398,8 @@ function AdminKPIPage() {
                   );
                 })()}
               </div>
-              <div className="rounded-xl border border-border bg-card p-5">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-medium">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
                   <XCircle className="h-4 w-4 text-red-500" />
                   Formations non réussies (&lt; 40%)
                 </h3>

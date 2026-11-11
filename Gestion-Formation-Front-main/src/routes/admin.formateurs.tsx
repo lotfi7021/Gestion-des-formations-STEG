@@ -12,6 +12,10 @@ import {
   Eye,
   Clock,
   Phone,
+  GraduationCap,
+  CalendarDays,
+  BadgeCheck,
+  Search,
 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -104,6 +108,18 @@ function AdminFormateurs() {
       (f.specialites || "").toLowerCase().includes(q)
     );
   });
+  const equipe = formateurs || [];
+  const notes = equipe.map((f) => Number(f.noteGlobale) || 0).filter((n) => n > 0);
+  const noteMoyenne = notes.length
+    ? (notes.reduce((sum, n) => sum + n, 0) / notes.length).toFixed(1)
+    : "—";
+  const sessionsTotal = equipe.reduce((sum, f) => sum + (f.sessionsAsFormateur?.length || 0), 0);
+  const specialitesTotal = new Set(
+    equipe
+      .flatMap((f) => (f.specialites || "").split(/[,;/]/))
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  ).size;
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -175,8 +191,8 @@ function AdminFormateurs() {
 
   return (
     <AdminShell
-      title="Formateurs"
-      subtitle="Gerer vos intervenants : consultez leurs profils, specialites, disponibilites et consultez leurs evaluations."
+      title="Équipe pédagogique"
+      subtitle="Gérez vos intervenants : profils, spécialités, disponibilités et évaluations des apprenants."
       actions={
         <Dialog
           open={open}
@@ -190,13 +206,15 @@ function AdminFormateurs() {
           }}
         >
           <DialogTrigger asChild>
-            <Button size="sm" onClick={openCreate}>
+            <Button size="sm" variant="brand" onClick={openCreate}>
               <Plus className="h-4 w-4" /> Ajouter un formateur
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{editingId ? "Modifier le formateur" : "Nouveau formateur"}</DialogTitle>
+              <DialogTitle className="font-display text-lg font-bold">
+                {editingId ? "Modifier le formateur" : "Nouveau formateur"}
+              </DialogTitle>
             </DialogHeader>
             <Form {...form}>
               <form
@@ -394,7 +412,12 @@ function AdminFormateurs() {
                     );
                   })()}
 
-                <Button type="submit" className="w-full" disabled={saveMutation.isPending}>
+                <Button
+                  type="submit"
+                  variant="brand"
+                  className="w-full"
+                  disabled={saveMutation.isPending}
+                >
                   {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   {editingId ? "Enregistrer les modifications" : "Ajouter le formateur"}
                 </Button>
@@ -410,85 +433,177 @@ function AdminFormateurs() {
         </div>
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              placeholder="Rechercher..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="h-8 rounded-md border border-border bg-background px-3 text-xs outline-none focus:border-primary"
-            />
-            <span className="text-xs font-medium text-muted-foreground">Origine :</span>
-            <span className="rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground">
-              Plateforme
-            </span>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                label: "Formateurs",
+                value: equipe.length,
+                hint: "Équipe pédagogique",
+                icon: GraduationCap,
+                tint: "bg-primary/10 text-primary",
+              },
+              {
+                label: "Note moyenne",
+                value: `${noteMoyenne} / 5`,
+                hint: "Évaluations reçues",
+                icon: Star,
+                tint: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+              },
+              {
+                label: "Sessions animées",
+                value: sessionsTotal,
+                hint: "Toutes sessions confondues",
+                icon: CalendarDays,
+                tint: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+              },
+              {
+                label: "Spécialités",
+                value: specialitesTotal,
+                hint: "Domaines couverts",
+                icon: BadgeCheck,
+                tint: "bg-secondary text-muted-foreground",
+              },
+            ].map((k) => (
+              <div
+                key={k.label}
+                className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {k.label}
+                    </p>
+                    <p className="mt-1.5 font-display text-[30px] font-extrabold leading-none tabular-nums text-foreground">
+                      {k.value}
+                    </p>
+                  </div>
+                  <span className={`grid h-10 w-10 place-items-center rounded-xl ${k.tint}`}>
+                    <k.icon className="h-5 w-5" />
+                  </span>
+                </div>
+                <p className="mt-3 text-[11px] text-muted-foreground">{k.hint}</p>
+              </div>
+            ))}
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+
+          <div className="mt-6 rounded-2xl border border-border bg-card p-3 shadow-[var(--shadow-soft)]">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[240px] flex-1">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Rechercher un formateur, une spécialité…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-border bg-secondary/40 pl-9 pr-3 text-sm text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus:border-sky focus:bg-card focus:ring-[3px] focus:ring-sky/25"
+                />
+              </div>
+              <span className="ml-auto rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold text-muted-foreground">
+                {filtered.length} formateur{filtered.length > 1 ? "s" : ""}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {filtered?.length === 0 && (
-              <div className="col-span-full py-12 text-center text-muted-foreground">
-                Aucun formateur pour le moment
+              <div className="col-span-full rounded-2xl border border-dashed border-border bg-card py-14 text-center">
+                <p className="font-display text-sm font-semibold text-foreground">
+                  Aucun formateur trouvé
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {equipe.length === 0
+                    ? "Aucun formateur pour le moment."
+                    : "Aucun résultat pour cette recherche."}
+                </p>
               </div>
             )}
             {filtered?.map((t: Formateur) => (
-              <div key={t.id} className="rounded-xl border border-border bg-card p-5">
-                <div className="flex items-start gap-4">
-                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground overflow-hidden">
-                    {t.avatarUrl ? (
-                      <img
-                        src={`${API_URL}${t.avatarUrl}`}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <>
-                        {t.prenom?.[0]}
-                        {t.nom?.[0]}
-                      </>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-display text-lg">
-                      {t.prenom} {t.nom}
-                    </h3>
-                    <p className="truncate text-xs text-muted-foreground">{t.specialites || "—"}</p>
-                    <div className="mt-2 flex items-center gap-2">
-                      <StarRating value={t.noteGlobale} className="h-3 w-3" />
-                      <span className="text-xs text-muted-foreground">
-                        ({t.noteGlobale || "—"})
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex gap-1 shrink-0">
+              <div
+                key={t.id}
+                className="group overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"
+              >
+                <div className="relative h-20 bg-primary">
+                  <div className="paper-grain absolute inset-0 opacity-10" aria-hidden />
+                  <div className="absolute right-3 top-3 flex gap-1">
                     <button
                       onClick={() => setDetailFormateur(t)}
-                      className="rounded p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-white backdrop-blur transition-colors hover:bg-white/25"
+                      title="Voir le profil"
                     >
                       <Eye className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => openEdit(t)}
-                      className="rounded p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-white backdrop-blur transition-colors hover:bg-white/25"
+                      title="Modifier"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => setDeleteId(t.id)}
-                      className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-white backdrop-blur transition-colors hover:bg-destructive/80"
+                      title="Supprimer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                    Disponible
-                  </span>
-                  <a
-                    href={`mailto:${t.email}`}
-                    className="ml-auto inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs hover:bg-secondary"
-                  >
-                    <Mail className="h-3 w-3" /> Contacter
-                  </a>
+                <div className="relative px-5 pb-5">
+                  <div className="-mt-8 flex items-end gap-3">
+                    <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-card bg-primary font-display text-lg font-bold text-white shadow-[var(--shadow-soft)]">
+                      {t.avatarUrl ? (
+                        <img
+                          src={`${API_URL}${t.avatarUrl}`}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <>
+                          {t.prenom?.[0]}
+                          {t.nom?.[0]}
+                        </>
+                      )}
+                    </div>
+                    <div className="min-w-0 pb-1">
+                      <h3 className="truncate font-display text-base font-bold transition-colors group-hover:text-primary">
+                        {t.prenom} {t.nom}
+                      </h3>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {t.specialites || "—"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <StarRating value={t.noteGlobale} className="h-3 w-3" />
+                    <span className="text-xs font-semibold text-foreground">
+                      {t.noteGlobale || "—"}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      · {t.sessionsAsFormateur?.length || 0} session
+                      {(t.sessionsAsFormateur?.length || 0) > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                  <div className="mt-4 space-y-1.5 rounded-xl bg-secondary/40 p-3">
+                    <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
+                      <Mail className="h-3.5 w-3.5 shrink-0" /> {t.email}
+                    </p>
+                    {t.telephone && (
+                      <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
+                        <Phone className="h-3.5 w-3.5 shrink-0" /> {t.telephone}
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Disponible
+                    </span>
+                    <a
+                      href={`mailto:${t.email}`}
+                      className="ml-auto inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-secondary"
+                    >
+                      <Mail className="h-3 w-3" /> Contacter
+                    </a>
+                  </div>
                 </div>
               </div>
             ))}

@@ -54,13 +54,13 @@ export function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex flex-1 items-center gap-2 rounded-lg bg-secondary px-3 py-2"
+        className="flex h-10 w-full max-w-sm items-center gap-2.5 rounded-lg bg-secondary px-3 text-left transition-colors hover:bg-accent"
       >
-        <Search className="h-4 w-4 text-muted-foreground" />
-        <span className="w-full text-left text-sm text-muted-foreground">
-          Rechercher (formations, participants, sessions…)
+        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <span className="w-full truncate text-sm text-muted-foreground">
+          Rechercher sessions, participants, formateurs…
         </span>
-        <kbd className="hidden rounded border border-border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline-block">
+        <kbd className="hidden rounded bg-card px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground shadow-[var(--shadow-soft)] sm:inline-block">
           {shortcut}
         </kbd>
       </button>
