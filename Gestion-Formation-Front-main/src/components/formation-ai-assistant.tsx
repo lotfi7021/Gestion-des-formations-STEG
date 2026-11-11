@@ -175,17 +175,17 @@ export function FormationAiAssistant({ formationId, formationTitre }: FormationA
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="rounded-2xl border border-border bg-card overflow-hidden">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
       {/* En-tête cliquable */}
       <button
         onClick={() => setIsOpen((v) => !v)}
         className="flex w-full items-center gap-3 px-6 py-4 text-left transition-colors hover:bg-secondary/50"
       >
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
-          <Bot className="h-5 w-5 text-primary" />
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-primary">
+          <Bot className="h-5 w-5" />
         </div>
         <div className="flex-1">
-          <p className="font-semibold text-foreground">Assistant IA de la formation</p>
+          <p className="font-display font-bold text-foreground">Assistant IA de la formation</p>
           <p className="text-xs text-muted-foreground">
             Résumé automatique · Questions & réponses sur le contenu
           </p>
@@ -198,12 +198,12 @@ export function FormationAiAssistant({ formationId, formationTitre }: FormationA
       {isOpen && (
         <div className="border-t border-border">
           {/* Onglets */}
-          <div className="flex border-b border-border">
+          <div className="flex gap-1 border-b border-border bg-secondary/30 p-2">
             <button
               onClick={() => setActiveTab("summary")}
-              className={`flex flex-1 items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
                 activeTab === "summary"
-                  ? "border-b-2 border-primary text-primary"
+                  ? "bg-card text-primary shadow-[var(--shadow-soft)]"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -212,9 +212,9 @@ export function FormationAiAssistant({ formationId, formationTitre }: FormationA
             </button>
             <button
               onClick={() => setActiveTab("chat")}
-              className={`flex flex-1 items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
                 activeTab === "chat"
-                  ? "border-b-2 border-primary text-primary"
+                  ? "bg-card text-primary shadow-[var(--shadow-soft)]"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -233,7 +233,7 @@ export function FormationAiAssistant({ formationId, formationTitre }: FormationA
                     Générez un résumé intelligent de cette formation à partir des documents de cours
                     partagés par le formateur.
                   </p>
-                  <Button onClick={handleGenerateSummary} className="gap-2">
+                  <Button onClick={handleGenerateSummary} variant="brand" className="gap-2">
                     <Sparkles className="h-4 w-4" />
                     Générer le résumé
                   </Button>
@@ -354,7 +354,7 @@ export function FormationAiAssistant({ formationId, formationTitre }: FormationA
                   <button
                     onClick={handleSend}
                     disabled={chatLoading || !input.trim()}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                   >
                     {chatLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

@@ -69,8 +69,10 @@ export function CertificateTextDialog({ open, sessionId, onClose }: CertificateT
     >
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-violet-600" />
+          <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300">
+              <Sparkles className="h-4 w-4" />
+            </span>
             Texte de certificat IA
           </DialogTitle>
         </DialogHeader>
@@ -116,7 +118,7 @@ export function CertificateTextDialog({ open, sessionId, onClose }: CertificateT
           <Button
             onClick={handleGenerate}
             disabled={loading || !certificateId}
-            className="w-full gap-2 bg-violet-600 hover:bg-violet-700 text-white"
+            className="w-full gap-2 rounded-xl bg-violet-600 text-white hover:bg-violet-700"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -143,14 +145,14 @@ export function CertificateTextDialog({ open, sessionId, onClose }: CertificateT
                 </div>
                 <button
                   onClick={copyText}
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Copier
                 </button>
               </div>
 
-              <div className="rounded-lg border-2 border-dashed border-violet-200 bg-violet-50/40 p-6">
+              <div className="rounded-xl border-2 border-dashed border-violet-200 bg-violet-50/40 p-6">
                 <div className="mb-3 text-center">
                   <p className="text-xs font-semibold uppercase tracking-widest text-violet-400">
                     Aperçu certificat
@@ -159,15 +161,15 @@ export function CertificateTextDialog({ open, sessionId, onClose }: CertificateT
                     <p className="mt-1 text-lg font-bold text-foreground">{participantName}</p>
                   )}
                 </div>
-                <div className="rounded bg-white p-4 shadow-sm">
-                  <p className="mb-2 text-xs font-medium text-muted-foreground italic">
+                <div className="rounded-lg bg-white p-4 shadow-sm">
+                  <p className="mb-2 text-xs font-medium italic text-muted-foreground">
                     Nous certifions que…
                   </p>
                   <textarea
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     rows={10}
-                    className="w-full resize-y rounded border border-border bg-transparent px-2 py-1 text-sm leading-relaxed text-foreground outline-none focus:border-violet-400"
+                    className="w-full resize-y rounded-lg border border-border bg-transparent px-2 py-1 text-sm leading-relaxed text-foreground outline-none focus:border-violet-400"
                     placeholder="Le texte généré apparaîtra ici…"
                   />
                 </div>

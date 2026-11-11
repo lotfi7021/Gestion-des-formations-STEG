@@ -20,7 +20,7 @@ export function DarkModeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="rounded-md border border-border p-2 text-foreground transition-colors hover:bg-secondary"
+      className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
       title={dark ? "Mode clair" : "Mode sombre"}
     >
       {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -78,7 +78,7 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="relative rounded-md border border-border p-2 text-foreground transition-colors hover:bg-secondary"
+        className="relative grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
       >
         <Bell className="h-4 w-4" />
         {unread.length > 0 && (
@@ -88,7 +88,7 @@ export function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1 w-80 rounded-md border bg-popover shadow-md">
+        <div className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-xl border bg-popover shadow-[var(--shadow-lift)]">
           <div className="border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground">
             Notifications
           </div>

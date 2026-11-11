@@ -45,7 +45,7 @@ export function SessionQrDialog({ sessionId, titre }: SessionQrDialogProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-md border border-border bg-background p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
+        className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         title="QR code de pointage"
       >
         <QrCode className="h-4 w-4" />
@@ -54,7 +54,12 @@ export function SessionQrDialog({ sessionId, titre }: SessionQrDialogProps) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Pointage par QR code</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+                <QrCode className="h-4 w-4" />
+              </span>
+              Pointage par QR code
+            </DialogTitle>
             <DialogDescription>
               {titre || "Session"} — les participants scannent ce code pour pointer leur présence.
             </DialogDescription>
@@ -75,17 +80,17 @@ export function SessionQrDialog({ sessionId, titre }: SessionQrDialogProps) {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">Lien de pointage</p>
+                <p className="text-xs font-semibold text-muted-foreground">Lien de pointage</p>
                 <div className="flex gap-2">
                   <input
                     readOnly
                     value={data.url}
-                    className="min-w-0 flex-1 rounded-md border border-border bg-secondary/50 px-3 py-2 text-xs"
+                    className="min-w-0 flex-1 rounded-xl border border-border bg-secondary/50 px-3 py-2 text-xs outline-none"
                   />
                   <button
                     type="button"
                     onClick={copyLink}
-                    className="rounded-md border border-border p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    className="rounded-lg border border-border p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                     title="Copier le lien"
                   >
                     <Copy className="h-4 w-4" />
@@ -93,7 +98,7 @@ export function SessionQrDialog({ sessionId, titre }: SessionQrDialogProps) {
                   <a
                     href={data.qrCodeDataUrl}
                     download={`qr_pointage_${fileBase}.png`}
-                    className="rounded-md border border-border p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    className="rounded-lg border border-border p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                     title="Télécharger le QR code"
                   >
                     <Download className="h-4 w-4" />

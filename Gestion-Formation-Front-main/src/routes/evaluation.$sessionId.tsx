@@ -13,6 +13,7 @@ import {
   UserCheck,
   Star,
   ThumbsUp,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/auth-context";
@@ -166,6 +167,22 @@ function EvaluerPage() {
     noteCapaciteReponse > 0 &&
     noteSatisfactionGlobale > 0;
 
+  const filledCount = [
+    noteObjectifClarte,
+    noteContenu,
+    noteUtilite,
+    noteDureeRythme,
+    noteConfortSalle,
+    noteEquipements,
+    noteSupports,
+    noteMaitriseSujet,
+    noteClarteExplications,
+    noteAnimation,
+    noteCapaciteReponse,
+    noteSatisfactionGlobale,
+  ].filter((n) => n > 0).length;
+  const filledPct = Math.round((filledCount / 12) * 100);
+
   const mutation = useMutation({
     mutationFn: () => {
       if (!formateur) throw new Error("Aucun formateur trouvé pour cette session");
@@ -243,229 +260,317 @@ function EvaluerPage() {
 
   return (
     <PageShell>
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <div className="mx-auto max-w-6xl px-6 py-10">
         <Link
           to="/mes-formations"
-          className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" /> Retour à mes formations
         </Link>
 
-        <div className="mb-8">
-          <h1 className="font-display text-3xl">Évaluation de la formation</h1>
-          <p className="mt-1.5 text-muted-foreground">
-            {session.formation?.titre} — {new Date(session.dateDebut).toLocaleDateString("fr-FR")}
-          </p>
+        <div className="relative overflow-hidden rounded-2xl bg-primary p-7 text-white shadow-[var(--shadow-lift)]">
+          <div className="paper-grain absolute inset-0 opacity-10" aria-hidden />
+          <div className="relative">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur">
+              <ClipboardCheck className="h-3 w-3" /> Campagne d'évaluation · CFP Bizerte
+            </span>
+            <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight md:text-3xl">
+              Évaluation de la formation
+            </h1>
+            <p className="mt-1.5 text-sm text-white/75">
+              {session.formation?.titre} ·{" "}
+              {new Date(session.dateDebut).toLocaleDateString("fr-FR", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+              {session.lieu ? ` · ${session.lieu}` : ""}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+              <span className="rounded-full bg-white/10 px-3 py-1 backdrop-blur">
+                Formateur : {formateur ? `${formateur.prenom} ${formateur.nom}` : "Non assigné"}
+              </span>
+              <span className="rounded-full bg-white/10 px-3 py-1 backdrop-blur">
+                {session.formation?.categorie || "Général"}
+              </span>
+              <span className="rounded-full bg-white/10 px-3 py-1 backdrop-blur">
+                Session terminée
+              </span>
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-8">
-          {/* Section 1: Informations sur la formation */}
-          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="mb-5 flex items-center gap-2 font-display text-lg">
-              <ClipboardCheck className="h-5 w-5 text-primary" />
-              1. Informations sur la formation
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <p className="text-xs text-muted-foreground">Intitulé de la formation</p>
-                <p className="font-medium">{session.formation?.titre}</p>
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+          <div className="space-y-6">
+            {/* Section 1: Informations sur la formation */}
+            <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+              <h2 className="mb-5 flex items-center gap-2.5 font-display text-base font-bold">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+                  <ClipboardCheck className="h-4 w-4" />
+                </span>
+                1. Informations sur la formation
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <p className="text-xs text-muted-foreground">Intitulé de la formation</p>
+                  <p className="font-medium">{session.formation?.titre}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Date</p>
+                  <p className="font-medium">
+                    {new Date(session.dateDebut).toLocaleDateString("fr-FR")} —{" "}
+                    {new Date(session.dateFin).toLocaleDateString("fr-FR")}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Nom du formateur</p>
+                  <p className="font-medium">
+                    {formateur ? `${formateur.prenom} ${formateur.nom}` : "Non assigné"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Direction / Service</p>
+                  <p className="font-medium">{session.formation?.categorie || "—"}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Date</p>
-                <p className="font-medium">
-                  {new Date(session.dateDebut).toLocaleDateString("fr-FR")} —{" "}
-                  {new Date(session.dateFin).toLocaleDateString("fr-FR")}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Nom du formateur</p>
-                <p className="font-medium">
-                  {formateur ? `${formateur.prenom} ${formateur.nom}` : "Non assigné"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Direction / Service</p>
-                <p className="font-medium">{session.formation?.categorie || "—"}</p>
-              </div>
-            </div>
-          </section>
+            </section>
 
-          {/* Section 2: Avis sur la formation */}
-          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="mb-5 flex items-center gap-2 font-display text-lg">
-              <BookOpen className="h-5 w-5 text-primary" />
-              2. Avis sur la formation
-              <span className="ml-auto text-xs font-normal text-muted-foreground">
-                (1 — Pas du tout satisfait à 4 — Très satisfait)
-              </span>
-            </h2>
-            <div className="space-y-5">
-              <LikertInput
-                label="Clarté des objectifs de la formation"
-                value={noteObjectifClarte}
-                onChange={setNoteObjectifClarte}
-              />
-              <div className="border-t border-border/50" />
-              <LikertInput
-                label="Contenu de la formation"
-                value={noteContenu}
-                onChange={setNoteContenu}
-              />
-              <div className="border-t border-border/50" />
-              <LikertInput
-                label="Utilité de la formation pour mon travail"
-                value={noteUtilite}
-                onChange={setNoteUtilite}
-              />
-              <div className="border-t border-border/50" />
-              <LikertInput
-                label="Durée et rythme de la formation"
-                value={noteDureeRythme}
-                onChange={setNoteDureeRythme}
-              />
-            </div>
-          </section>
-
-          {/* Section 3: Conditions matérielles */}
-          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="mb-5 flex items-center gap-2 font-display text-lg">
-              <Monitor className="h-5 w-5 text-primary" />
-              3. Conditions matérielles et environnement de formation
-              <span className="ml-auto text-xs font-normal text-muted-foreground">
-                (Salle / bureau / moyens pédagogiques)
-              </span>
-            </h2>
-            <div className="space-y-5">
-              <LikertInput
-                label="Confort de la salle ou du bureau (éclairage, bruit, espace)"
-                value={noteConfortSalle}
-                onChange={setNoteConfortSalle}
-              />
-              <div className="border-t border-border/50" />
-              <LikertInput
-                label="Équipements et moyens pédagogiques utilisés"
-                value={noteEquipements}
-                onChange={setNoteEquipements}
-              />
-              <div className="border-t border-border/50" />
-              <LikertInput
-                label="Supports de formation remis"
-                value={noteSupports}
-                onChange={setNoteSupports}
-              />
-            </div>
-          </section>
-
-          {/* Section 4: Évaluation du formateur */}
-          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="mb-5 flex items-center gap-2 font-display text-lg">
-              <UserCheck className="h-5 w-5 text-primary" />
-              4. Évaluation du formateur
-              <span className="ml-auto text-sm font-normal text-muted-foreground">
-                {formateur?.prenom} {formateur?.nom}
-              </span>
-            </h2>
-            <div className="space-y-5">
-              <LikertInput
-                label="Maîtrise du sujet"
-                value={noteMaitriseSujet}
-                onChange={setNoteMaitriseSujet}
-              />
-              <div className="border-t border-border/50" />
-              <LikertInput
-                label="Clarté des explications"
-                value={noteClarteExplications}
-                onChange={setNoteClarteExplications}
-              />
-              <div className="border-t border-border/50" />
-              <LikertInput
-                label="Animation et interaction avec les participants"
-                value={noteAnimation}
-                onChange={setNoteAnimation}
-              />
-              <div className="border-t border-border/50" />
-              <LikertInput
-                label="Capacité à répondre aux questions"
-                value={noteCapaciteReponse}
-                onChange={setNoteCapaciteReponse}
-              />
-            </div>
-          </section>
-
-          {/* Section 5: Appréciation globale */}
-          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="mb-5 flex items-center gap-2 font-display text-lg">
-              <ThumbsUp className="h-5 w-5 text-primary" />
-              5. Appréciation globale
-              <span className="ml-auto text-xs font-normal text-muted-foreground">
-                (1 — Insatisfait à 4 — Très satisfait)
-              </span>
-            </h2>
-            <LikertInput
-              label="Votre niveau de satisfaction globale"
-              value={noteSatisfactionGlobale}
-              onChange={setNoteSatisfactionGlobale}
-            />
-          </section>
-
-          {/* Section 6: Commentaires */}
-          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="mb-5 flex items-center gap-2 font-display text-lg">
-              <Star className="h-5 w-5 text-primary" />
-              6. Commentaires
-            </h2>
-            <div className="space-y-5">
-              <div>
-                <Label htmlFor="pointsForts" className="mb-1.5 block text-sm font-medium">
-                  Points forts
-                </Label>
-                <Textarea
-                  id="pointsForts"
-                  placeholder="Qu'avez-vous particulièrement apprécié ?"
-                  value={pointsForts}
-                  onChange={(e) => setPointsForts(e.target.value)}
-                  rows={3}
-                  className="resize-none"
+            {/* Section 2: Avis sur la formation */}
+            <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+              <h2 className="mb-5 flex flex-wrap items-center gap-2.5 font-display text-base font-bold">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+                  <BookOpen className="h-4 w-4" />
+                </span>
+                2. Avis sur la formation
+                <span className="ml-auto text-xs font-normal text-muted-foreground">
+                  (1 — Pas du tout satisfait à 4 — Très satisfait)
+                </span>
+              </h2>
+              <div className="space-y-5">
+                <LikertInput
+                  label="Clarté des objectifs de la formation"
+                  value={noteObjectifClarte}
+                  onChange={setNoteObjectifClarte}
+                />
+                <div className="border-t border-border/50" />
+                <LikertInput
+                  label="Contenu de la formation"
+                  value={noteContenu}
+                  onChange={setNoteContenu}
+                />
+                <div className="border-t border-border/50" />
+                <LikertInput
+                  label="Utilité de la formation pour mon travail"
+                  value={noteUtilite}
+                  onChange={setNoteUtilite}
+                />
+                <div className="border-t border-border/50" />
+                <LikertInput
+                  label="Durée et rythme de la formation"
+                  value={noteDureeRythme}
+                  onChange={setNoteDureeRythme}
                 />
               </div>
-              <div>
-                <Label htmlFor="pointsAmeliorer" className="mb-1.5 block text-sm font-medium">
-                  Points à améliorer
-                </Label>
-                <Textarea
-                  id="pointsAmeliorer"
-                  placeholder="Selon vous, qu'est-ce qui pourrait être amélioré ?"
-                  value={pointsAmeliorer}
-                  onChange={(e) => setPointsAmeliorer(e.target.value)}
-                  rows={3}
-                  className="resize-none"
+            </section>
+
+            {/* Section 3: Conditions matérielles */}
+            <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+              <h2 className="mb-5 flex flex-wrap items-center gap-2.5 font-display text-base font-bold">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+                  <Monitor className="h-4 w-4" />
+                </span>
+                3. Conditions matérielles et environnement de formation
+                <span className="ml-auto text-xs font-normal text-muted-foreground">
+                  (Salle / bureau / moyens pédagogiques)
+                </span>
+              </h2>
+              <div className="space-y-5">
+                <LikertInput
+                  label="Confort de la salle ou du bureau (éclairage, bruit, espace)"
+                  value={noteConfortSalle}
+                  onChange={setNoteConfortSalle}
+                />
+                <div className="border-t border-border/50" />
+                <LikertInput
+                  label="Équipements et moyens pédagogiques utilisés"
+                  value={noteEquipements}
+                  onChange={setNoteEquipements}
+                />
+                <div className="border-t border-border/50" />
+                <LikertInput
+                  label="Supports de formation remis"
+                  value={noteSupports}
+                  onChange={setNoteSupports}
                 />
               </div>
-              <div>
-                <Label htmlFor="commentaire" className="mb-1.5 block text-sm font-medium">
-                  Appréciation globale à propos du CFP STIR
-                </Label>
-                <StarInput label="" value={noteCfpStir} onChange={setNoteCfpStir} max={5} />
-              </div>
-            </div>
-          </section>
+            </section>
 
-          <Button
-            onClick={() => mutation.mutate()}
-            disabled={!allSectionsFilled || mutation.isPending || existingEval}
-            className="h-12 w-full text-base"
-          >
-            {existingEval ? (
-              "Déjà évalué"
-            ) : mutation.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Envoi en cours…
-              </>
-            ) : (
-              "Envoyer l'évaluation"
-            )}
-          </Button>
+            {/* Section 4: Évaluation du formateur */}
+            <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+              <h2 className="mb-5 flex flex-wrap items-center gap-2.5 font-display text-base font-bold">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+                  <UserCheck className="h-4 w-4" />
+                </span>
+                4. Évaluation du formateur
+                <span className="ml-auto text-sm font-normal text-muted-foreground">
+                  {formateur?.prenom} {formateur?.nom}
+                </span>
+              </h2>
+              <div className="space-y-5">
+                <LikertInput
+                  label="Maîtrise du sujet"
+                  value={noteMaitriseSujet}
+                  onChange={setNoteMaitriseSujet}
+                />
+                <div className="border-t border-border/50" />
+                <LikertInput
+                  label="Clarté des explications"
+                  value={noteClarteExplications}
+                  onChange={setNoteClarteExplications}
+                />
+                <div className="border-t border-border/50" />
+                <LikertInput
+                  label="Animation et interaction avec les participants"
+                  value={noteAnimation}
+                  onChange={setNoteAnimation}
+                />
+                <div className="border-t border-border/50" />
+                <LikertInput
+                  label="Capacité à répondre aux questions"
+                  value={noteCapaciteReponse}
+                  onChange={setNoteCapaciteReponse}
+                />
+              </div>
+            </section>
+
+            {/* Section 5: Appréciation globale */}
+            <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+              <h2 className="mb-5 flex flex-wrap items-center gap-2.5 font-display text-base font-bold">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+                  <ThumbsUp className="h-4 w-4" />
+                </span>
+                5. Appréciation globale
+                <span className="ml-auto text-xs font-normal text-muted-foreground">
+                  (1 — Insatisfait à 4 — Très satisfait)
+                </span>
+              </h2>
+              <LikertInput
+                label="Votre niveau de satisfaction globale"
+                value={noteSatisfactionGlobale}
+                onChange={setNoteSatisfactionGlobale}
+              />
+            </section>
+
+            {/* Section 6: Commentaires */}
+            <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+              <h2 className="mb-5 flex items-center gap-2.5 font-display text-base font-bold">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+                  <Star className="h-4 w-4" />
+                </span>
+                6. Commentaires
+              </h2>
+              <div className="space-y-5">
+                <div>
+                  <Label htmlFor="pointsForts" className="mb-1.5 block text-sm font-medium">
+                    Points forts
+                  </Label>
+                  <Textarea
+                    id="pointsForts"
+                    placeholder="Qu'avez-vous particulièrement apprécié ?"
+                    value={pointsForts}
+                    onChange={(e) => setPointsForts(e.target.value)}
+                    rows={3}
+                    className="resize-none"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="pointsAmeliorer" className="mb-1.5 block text-sm font-medium">
+                    Points à améliorer
+                  </Label>
+                  <Textarea
+                    id="pointsAmeliorer"
+                    placeholder="Selon vous, qu'est-ce qui pourrait être amélioré ?"
+                    value={pointsAmeliorer}
+                    onChange={(e) => setPointsAmeliorer(e.target.value)}
+                    rows={3}
+                    className="resize-none"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="commentaire" className="mb-1.5 block text-sm font-medium">
+                    Appréciation globale à propos du CFP STIR
+                  </Label>
+                  <StarInput label="" value={noteCfpStir} onChange={setNoteCfpStir} max={5} />
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside className="h-fit space-y-4 lg:sticky lg:top-24">
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Progression du questionnaire
+              </p>
+              <p className="mt-2 font-display text-[30px] font-extrabold leading-none tabular-nums text-foreground">
+                {filledCount}
+                <span className="ml-1 text-sm font-semibold text-muted-foreground">
+                  / 12 critères
+                </span>
+              </p>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
+                <div
+                  className="h-full rounded-full bg-primary transition-all"
+                  style={{ width: `${filledPct}%` }}
+                />
+              </div>
+              <div className="mt-4 space-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
+                <p className="flex justify-between gap-2">
+                  <span>Formation</span>
+                  <span className="max-w-[170px] truncate text-right font-semibold text-foreground">
+                    {session.formation?.titre}
+                  </span>
+                </p>
+                <p className="flex justify-between gap-2">
+                  <span>Formateur</span>
+                  <span className="font-semibold text-foreground">
+                    {formateur ? `${formateur.prenom} ${formateur.nom}` : "—"}
+                  </span>
+                </p>
+                <p className="flex justify-between gap-2">
+                  <span>Commentaires</span>
+                  <span className="font-semibold text-foreground">
+                    {pointsForts || pointsAmeliorer ? "Renseignés" : "Facultatifs"}
+                  </span>
+                </p>
+              </div>
+              <Button
+                onClick={() => mutation.mutate()}
+                disabled={!allSectionsFilled || mutation.isPending || existingEval}
+                variant="brand"
+                className="mt-4 h-11 w-full"
+              >
+                {existingEval ? (
+                  "Déjà évalué"
+                ) : mutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Envoi en cours…
+                  </>
+                ) : (
+                  "Envoyer l'évaluation"
+                )}
+              </Button>
+            </div>
+            <div className="rounded-2xl border border-border bg-accent/50 p-4">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
+                <ShieldCheck className="h-3.5 w-3.5" /> Confidentialité
+              </p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                Vos réponses sont anonymisées et exploitées uniquement pour l'amélioration continue
+                du plan de formation du CFP Bizerte.
+              </p>
+            </div>
+          </aside>
         </div>
       </div>
     </PageShell>

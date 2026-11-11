@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"error-container":"#ffdad6","on-primary":"#ffffff","surface-container-highest":"#d3e4fe","on-tertiary":"#ffffff","primary-fixed":"#dce1ff","on-primary-fixed-variant":"#0039b5","tertiary-fixed":"#ffddb8","tertiary-container":"#825100","on-surface":"#0b1c30","primary":"#0037b0","surface-bright":"#f8f9ff","inverse-surface":"#213145","tertiary":"#623c00","background":"#f8f9ff","surface-container-high":"#dce9ff","surface-container-lowest":"#ffffff","surface-container":"#e5eeff","surface-dim":"#cbdbf5","on-error-container":"#93000a","on-error":"#ffffff","surface-tint":"#2151da","surface-variant":"#d3e4fe","primary-fixed-dim":"#b7c4ff","on-tertiary-fixed":"#2a1700","outline-variant":"#c4c5d7","tertiary-fixed-dim":"#ffb95f","error":"#ba1a1a","surface":"#f8f9ff","inverse-on-surface":"#eaf1ff","on-primary-fixed":"#001551","on-background":"#0b1c30","secondary-fixed-dim":"#7bd0ff","on-tertiary-fixed-variant":"#653e00","on-secondary":"#ffffff","secondary-fixed":"#c4e7ff","on-secondary-fixed-variant":"#004c69","on-secondary-fixed":"#001e2c","on-tertiary-container":"#ffcb8f","surface-container-low":"#eff4ff","inverse-primary":"#b7c4ff","outline":"#747686","on-secondary-container":"#004d6a","secondary-container":"#40c2fd","on-primary-container":"#cad3ff","on-surface-variant":"#434655","primary-container":"#1d4ed8","secondary":"#00668a"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"gutter-mobile":"1rem",gutter:"1.5rem",margin:"2rem","space-md":"1rem","space-lg":"1.5rem","margin-mobile":"1rem","space-xl":"2rem","space-xs":"0.25rem","space-sm":"0.5rem"},fontFamily:{"body-lg":["Inter"],"label-md":["Inter"],"headline-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"label-sm":["Inter"],"display-hero":["Plus Jakarta Sans"],"badge-label":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"],"title-md":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"display-hero-mobile":["Plus Jakarta Sans"],"body-md":["Inter"]},fontSize:{"body-lg":["16px",{lineHeight:"24px",letterSpacing:"0em",fontWeight:"400"}],"label-md":["14px",{lineHeight:"20px",letterSpacing:"0.005em",fontWeight:"500"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-sm":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"display-hero":["40px",{lineHeight:"48px",letterSpacing:"-0.025em",fontWeight:"800"}],"badge-label":["11px",{lineHeight:"14px",letterSpacing:"0.03em",fontWeight:"600"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"body-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"400"}],"title-md":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"headline-lg-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"700"}],"display-hero-mobile":["30px",{lineHeight:"38px",letterSpacing:"-0.02em",fontWeight:"800"}],"body-md":["14px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"400"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-64 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.08)]"><div class="flex flex-col h-full overflow-hidden"><div class="h-16 px-space-md flex items-center justify-between bg-inverse-surface"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm"><span class="material-symbols-outlined text-base">bolt</span></div><div class="flex flex-col"><span class="font-title-md text-title-md tracking-tight text-white leading-none">steg_form</span><span class="font-label-sm text-[10px] text-outline-variant tracking-wider uppercase leading-none mt-1">CFP Bizerte</span></div></div><span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-badge-label text-badge-label font-bold uppercase tracking-wider">Admin</span></div><nav class="flex-1 px-space-sm py-space-sm overflow-y-auto space-y-space-md" data-active-classes="bg-primary-container text-on-primary font-title-md shadow-sm"><div><div class="px-3 py-1 font-label-sm text-[11px] font-bold text-outline-variant uppercase tracking-wider">Vue d'ensemble</div><div class="mt-1 space-y-0.5"><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="tableau-de-bord" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span>Tableau de bord</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="kpi-formations" href="#"><span class="material-symbols-outlined text-[18px]">analytics</span><span class="truncate">KPI Formations (IT-CFP)</span></a></div></div><div><div class="px-3 py-1 font-label-sm text-[11px] font-bold text-outline-variant uppercase tracking-wider">Gestion Pédagogique</div><div class="mt-1 space-y-0.5"><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="formations" href="#"><span class="material-symbols-outlined text-[18px]">menu_book</span><span>Formations</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="sessions" href="#"><span class="material-symbols-outlined text-[18px]">calendar_month</span><span>Sessions</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="formateurs" href="#"><span class="material-symbols-outlined text-[18px]">co_present</span><span>Formateurs</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="participants" href="#"><span class="material-symbols-outlined text-[18px]">group</span><span>Participants</span></a></div></div><div><div class="px-3 py-1 font-label-sm text-[11px] font-bold text-outline-variant uppercase tracking-wider">Gouvernance &amp; Conformité</div><div class="mt-1 space-y-0.5"><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="approbations" href="#"><span class="material-symbols-outlined text-[18px]">verified</span><span>Approbations</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="reglements-paiements" href="#"><span class="material-symbols-outlined text-[18px]">payments</span><span>Règlements &amp; Paiements</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="documents-signatures" href="#"><span class="material-symbols-outlined text-[18px]">draw</span><span>Documents &amp; Signatures</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-inverse-on-surface/80 hover:bg-surface-container-highest/20 hover:text-white transition-all" data-path="evaluations" href="#"><span class="material-symbols-outlined text-[18px]">grade</span><span>Évaluations</span></a></div></div></nav><div class="p-space-sm bg-inverse-surface/90"><div class="p-2.5 rounded-xl bg-surface-container-highest/10 flex items-center justify-between mb-2"><div class="flex items-center gap-2.5 overflow-hidden"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col truncate"><span class="font-label-md text-label-md text-white font-semibold truncate leading-tight">Ing. Sami Ben Mahmoud</span><span class="font-label-sm text-[11px] text-outline-variant truncate">Chef Division CFP Bizerte</span></div></div></div><div class="flex items-center justify-between px-1"><a class="flex items-center gap-1.5 font-label-sm text-label-sm text-outline-variant hover:text-white transition-colors" data-path="parametres" href="#"><span class="material-symbols-outlined text-[16px]">settings</span><span>Paramètres</span></a><a class="flex items-center gap-1.5 font-label-sm text-label-sm text-error hover:text-on-error-container transition-colors" data-path="connexion" href="#"><span class="material-symbols-outlined text-[16px]">logout</span><span>Déconnexion</span></a></div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="relative flex items-center w-80"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-10 pl-9 pr-14 rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-body-md focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Rechercher sessions, matricules, formateurs..." type="text"/><kbd class="absolute right-3 px-1.5 py-0.5 text-[10px] font-label-sm font-semibold rounded bg-surface-container text-on-surface-variant">⌘K</kbd></div><div class="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">CFP Bizerte : Opérationnel</span></div></div><div class="flex items-center gap-3"><button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Basculer thème" type="button"><span class="material-symbols-outlined text-[20px]">dark_mode</span></button><div class="relative"><button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Notifications" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button></div><div class="h-6 w-px bg-outline-variant/40 mx-1"></div><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="font-label-md text-label-md font-semibold text-on-surface hidden xl:inline">S. Ben Mahmoud</span></div></div></header><main class="w-full flex-1 pt-16 bg-surface px-gutter py-space-lg"><div class="flex flex-col w-full space-y-space-lg">
+<!-- SECTION HEADER & ACTIONS -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col space-y-1">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-badge-label text-badge-label uppercase tracking-wider">Référentiel National STEG</span>
+<span class="text-outline font-label-sm text-label-sm">• CFP-BIZERTE-CAT-2025</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Gestion du Catalogue des Formations</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+        Direction de la Formation Bizerte — Habilitations, perfectionnement technique et filières managériales conventionnées.
+      </p>
+</div>
+<!-- Actions CTA -->
+<div class="flex items-center gap-3 self-start lg:self-center shrink-0">
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-high transition-all" onclick="alert('Exportation en cours : Catalogue_STEG_CFP_Bizerte_2025.xlsx')" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">download</span>
+<span>Exporter (Excel / PDF)</span>
+</button>
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-md hover:bg-primary-container transition-all" onclick="document.getElementById('drawer-formation').classList.remove('translate-x-full')" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>+ Nouvelle formation</span>
+</button>
+</div>
+</div>
+<!-- STATS BAR / KPIS RAPIDES -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div>
+<div class="text-outline font-label-sm text-label-sm uppercase tracking-wider">Total Formations</div>
+<div class="font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">48</div>
+<div class="text-emerald-700 font-label-sm text-[11px] mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span> +4 ajoutées ce semestre
+        </div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-primary-fixed/50 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">menu_book</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div>
+<div class="text-outline font-label-sm text-label-sm uppercase tracking-wider">Sessions Actives (Q1/Q2)</div>
+<div class="font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">15</div>
+<div class="text-on-surface-variant font-label-sm text-[11px] mt-1">182 agents en cours de recyclage</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed/60 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">event_repeat</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div>
+<div class="text-outline font-label-sm text-label-sm uppercase tracking-wider">Satisfaction Moyenne</div>
+<div class="font-headline-md text-headline-md text-primary mt-0.5 font-bold">97.4%</div>
+<div class="text-emerald-700 font-label-sm text-[11px] mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">star</span> Cible STEG qualité dépassée
+        </div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[24px]">thumb_up</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div>
+<div class="text-outline font-label-sm text-label-sm uppercase tracking-wider">Volume Heures Formées</div>
+<div class="font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">1 420 h</div>
+<div class="text-on-surface-variant font-label-sm text-[11px] mt-1">Conformité ISO 9001/45001</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed/60 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[24px]">timer</span>
+</div>
+</div>
+</div>
+<!-- FILTRES & BARRE D'OUTILS -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-3">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+<!-- Recherche textuelle -->
+<div class="lg:col-span-4 relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[20px]">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all" id="search-input" placeholder="Rechercher par intitulé, référence (ex: ELEC-HT-01) ou formateur..." type="text"/>
+</div>
+<!-- Filtre Filière -->
+<div class="lg:col-span-3">
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none cursor-pointer">
+<option value="">Toutes les filières</option>
+<option value="ht-bt">Distribution HT / BT</option>
+<option value="gaz">Transport &amp; Réseaux Gaz</option>
+<option value="smart-grids">Smart Grids &amp; SCADA</option>
+<option value="electrotech">Électrotechnique &amp; Postes</option>
+<option value="qse">QSE &amp; Réglementation</option>
+</select>
+</div>
+<!-- Filtre Format/Type -->
+<div class="lg:col-span-3">
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none cursor-pointer">
+<option value="">Tous formats</option>
+<option value="reglementaire">Réglementaire / Habilitation</option>
+<option value="intra">Intra-entreprise STEG</option>
+<option value="technique">Perfectionnement Technique</option>
+<option value="management">Management &amp; Audit</option>
+</select>
+</div>
+<!-- État & Réinitialisation -->
+<div class="lg:col-span-2 flex items-center gap-2">
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none cursor-pointer">
+<option value="actif">Statut : Actif (45)</option>
+<option value="archive">Archivé (3)</option>
+<option value="all">Tous les états</option>
+</select>
+<button class="h-11 w-11 shrink-0 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Réinitialiser filtres" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+</button>
+</div>
+</div>
+<!-- Tags de filtres actifs -->
+<div class="flex items-center flex-wrap gap-2 pt-1">
+<span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Filtres actifs :</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">
+        Centre : Bizerte (IT-CFP)
+        <button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">
+        Année budgétaire : 2025
+        <button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<button class="text-primary hover:underline font-label-sm text-label-sm ml-2">Tout effacer</button>
+</div>
+</div>
+<!-- TABLEAU DE GESTION DU CATALOGUE (8 COLONNES SAAS) -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/70 text-on-surface-variant font-label-sm text-[11px] uppercase tracking-wider">
+<th class="py-3.5 px-4 font-semibold">Formation &amp; Réf.</th>
+<th class="py-3.5 px-3 font-semibold">Filière</th>
+<th class="py-3.5 px-3 font-semibold">Type</th>
+<th class="py-3.5 px-3 font-semibold">Durée</th>
+<th class="py-3.5 px-3 font-semibold">Tarif conventionné</th>
+<th class="py-3.5 px-3 font-semibold">Sessions</th>
+<th class="py-3.5 px-3 font-semibold">Satisfaction</th>
+<th class="py-3.5 px-4 text-right font-semibold">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container/60 font-body-md text-body-md text-on-surface">
+<!-- Row 1 : ELEC-HT-01 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Modern high voltage electrical substation training facility with industrial switchgear, control panels, safety yellow barricades, soft laboratory lighting, blue tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA09pLGCTNTSt8KbOyOvnS-wtoQJ6fpev7E4mzS6sjksxaCd-8Kr-V7c_d7eDXZapDxQ7IjfKdlq1YlDtAWgIWHhYKK4McbjFbjCXMth6MDAyTlkQVBV9hEIGuDU_YKa9osxfU5cGfZeDeUF2eKMR7Bc2YIUoI8Ovw-bQwOdG_KPHcxh6pjFRceHB8uA9AQKYOSQieFIZXV6Rfzn7lYr1uBXFyD_4bE_ATppg_q0ac"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">
+                    Habilitation Électrique B2V / BR / BC Haute Tension
+                  </span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-2 py-0.5 rounded bg-primary-fixed/60 text-on-primary-fixed font-label-sm text-[11px] font-bold">ELEC-HT-01</span>
+<span class="text-outline font-label-sm text-[11px]">Plateforme Électrique Atelier 1</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Distribution HT / BT</span>
+<span class="text-outline font-body-sm text-[11px]">Sécurité des personnes</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-badge-label text-badge-label uppercase font-semibold">
+                Réglementaire
+              </span>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">5 jours</span>
+<span class="text-outline font-body-sm text-body-sm">35 heures</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-bold text-on-surface">850 DT</span>
+<span class="text-outline font-label-sm text-[10px]">HT / stagiaire</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">4</span>
+<span class="text-outline font-body-sm text-body-sm">planifiées</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-2">
+<div class="w-16 bg-surface-container-high rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 98.4%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-primary">98.4%</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100">
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" onclick="openDetails('Habilitation Électrique B2V / BR / BC Haute Tension', 'ELEC-HT-01', 'Distribution HT/BT', '5 jours (35 heures)', '850 DT', '15 stagiaires', 'Formation obligatoire habilitant les chargés de travaux et consignations sur réseaux haute tension STEG.')" title="Aperçu rapide" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Gérer les sessions" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Éditer la fiche" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Options supplémentaires" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 : GAZ-PE-04 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Technical worker fusion welding high-density polyethylene gas pipe in specialized workshop, sparks and clean blue industrial gas infrastructure" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyP89j-175iLD98UNuPmkUfqcsS4YccYyTeP3INaGT5ihcZ0Dm2PU7IIQhGmPpam1c0N76BahXNlwhhy4LuXiKFCD6w8Ikjp6YuetSxU9QVRRasc6hIaIvkwtAtXpEtdBxUW3dCcN1pSFK1PrvJd67xPVKYWqFkno0BaZBrS9ukCJxiL04IEFw0QmXvWMhzW9KgNT4OzbzPKUZgHDbptGUa9-C6H3rkWI0aEQ2PZs"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">
+                    Soudure Polyéthylène &amp; Réseaux Gaz
+                  </span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-[11px] font-bold">GAZ-PE-04</span>
+<span class="text-outline font-label-sm text-[11px]">Banc Gazoduc Bizerte Nord</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Transport &amp; Gaz</span>
+<span class="text-outline font-body-sm text-[11px]">Distribution combustible</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<span class="px-3 py-1 rounded-full bg-surface-container text-on-surface font-badge-label text-badge-label uppercase font-semibold">
+                Technique
+              </span>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">4 jours</span>
+<span class="text-outline font-body-sm text-body-sm">28 heures</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-bold text-on-surface">720 DT</span>
+<span class="text-outline font-label-sm text-[10px]">HT / stagiaire</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">3</span>
+<span class="text-outline font-body-sm text-body-sm">planifiées</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-2">
+<div class="w-16 bg-surface-container-high rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 97.1%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-primary">97.1%</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100">
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" onclick="openDetails('Soudure Polyéthylène &amp; Réseaux Gaz', 'GAZ-PE-04', 'Transport &amp; Gaz', '4 jours (28 heures)', '720 DT', '12 stagiaires', 'Maîtrise du soudage par électrofusion et bout-à-bout pour canalisations PEHD moyenne et basse pression.')" title="Aperçu rapide" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Gérer les sessions" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Éditer la fiche" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Options supplémentaires" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 : AUT-SCADA-09 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="High tech SCADA control room with multiple multi-monitor displays, power grid schematics, network telemetry diagnostics in dark corporate control center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB06enVNp3mQ-R9zh-nzUu7iBlU3pb2ZG949AR6wXgtK-eNRd0JSr0hoffuPlMmrDEGcnRm_3Hee4t2SDOBHDPBw_35Mghoy8T7siCNJ1aW93in4OWz-tOz2yiMTiqs3QaNlzV6zke0Mkx_m9msu6UUng9vH09ZpGQGc0MXq1ak3-ySt8NdspWxTs8sj81g0cBe6WZDqKfDvG4OKkNDXGMN1Li4zsh_14Ab3oI9dvM"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">
+                    Téléconduite SCADA &amp; Automatismes Postes Sources
+                  </span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-label-sm text-[11px] font-bold">AUT-SCADA-09</span>
+<span class="text-outline font-label-sm text-[11px]">Lab Télétransmissions</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Smart Grids</span>
+<span class="text-outline font-body-sm text-[11px]">Automatismes HTB/HTA</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-badge-label text-badge-label uppercase font-semibold">
+                Avancé
+              </span>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">5 jours</span>
+<span class="text-outline font-body-sm text-body-sm">35 heures</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-bold text-on-surface">1 150 DT</span>
+<span class="text-outline font-label-sm text-[10px]">HT / stagiaire</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">2</span>
+<span class="text-outline font-body-sm text-body-sm">planifiées</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-2">
+<div class="w-16 bg-surface-container-high rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 99.0%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-primary">99.0%</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100">
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" onclick="openDetails('Téléconduite SCADA &amp; Automatismes Postes Sources', 'AUT-SCADA-09', 'Smart Grids', '5 jours (35 heures)', '1 150 DT', '10 stagiaires', 'Configuration, télécommande et diagnostic de protocoles IEC 61850 et T104 dans les dispatchings régionaux STEG.')" title="Aperçu rapide" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Gérer les sessions" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Éditer la fiche" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Options supplémentaires" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 : TRANS-MAIN-02 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Electrical power transformer maintenance in a large industrial substation, engineer checking oil dielectric withstand voltage and bushings" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZGIq-k5xW8Tr2Zud1Jx04XC185BtJVSyBWxyGjLAkdCEeNIHxHdr1n07NTYL_PaHqM5U2VTDRTrtvUmI7VqPV6QpN-0uc06rhw6djd5wPNbZ2hUy84zDpYaLlU2SH6YBwV_58GcYhEERLPTWfKfF8QCVUQdqlVC3QF4Ru46IZTPb_f-tImraJz4qcEgKYy27-d0EnvLYsbrVlwpVSSNwLrC3FO-11vFJgqbCLrnw"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">
+                    Maintenance Préventive Transformateurs de Puissance
+                  </span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-[11px] font-bold">TRANS-MAIN-02</span>
+<span class="text-outline font-label-sm text-[11px]">Plateforme Haute Tension</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Électrotechnique</span>
+<span class="text-outline font-body-sm text-[11px]">Maintenance Postes</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-badge-label text-badge-label uppercase font-semibold">
+                Intra-STEG
+              </span>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">3 jours</span>
+<span class="text-outline font-body-sm text-body-sm">21 heures</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-bold text-on-surface">650 DT</span>
+<span class="text-outline font-label-sm text-[10px]">HT / stagiaire</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">3</span>
+<span class="text-outline font-body-sm text-body-sm">planifiées</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-2">
+<div class="w-16 bg-surface-container-high rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 96.5%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-primary">96.5%</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100">
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" onclick="openDetails('Maintenance Préventive Transformateurs de Puissance', 'TRANS-MAIN-02', 'Électrotechnique', '3 jours (21 heures)', '650 DT', '12 stagiaires', 'Analyses diélectriques des huiles, contrôle des changeurs de prises en charge et thermographie infrarouge.')" title="Aperçu rapide" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Gérer les sessions" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Éditer la fiche" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Options supplémentaires" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 : GAZ-DET-08 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Natural gas pressure reduction and metering station with yellow valves, precision manometers, flanged piping system in safety industrial facility" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzqaYLBCf3EwpkSbzs16km_iI7YC6WL-oYSSISbcu-Uu4eNp0nKAWnpwmlzvdcY3gHcAwOxEiF9lguFYjVqhTgxDzcdMhuSZ6q8w0ZNtEAFTzju09IGPLzuj1Ci4yx9l6WHH-xtgGZlGG7PqDNuxQxvsq02tg6Gs6boW7xYf2iV6ypOHFD149BFxOtzgKTufWpglzSl9oMPNxkVAB5hHKDARzj7lV9_7C-zIXs_tI"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">
+                    Régulation Postes de Détente Gaz Naturel
+                  </span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-[11px] font-bold">GAZ-DET-08</span>
+<span class="text-outline font-label-sm text-[11px]">Banc Détente Gaz Bizerte</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Gaz Naturel</span>
+<span class="text-outline font-body-sm text-[11px]">Régulation &amp; Comptage</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<span class="px-3 py-1 rounded-full bg-surface-container text-on-surface font-badge-label text-badge-label uppercase font-semibold">
+                Technique
+              </span>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">4 jours</span>
+<span class="text-outline font-body-sm text-body-sm">28 heures</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-bold text-on-surface">820 DT</span>
+<span class="text-outline font-label-sm text-[10px]">HT / stagiaire</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">2</span>
+<span class="text-outline font-body-sm text-body-sm">planifiées</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-2">
+<div class="w-16 bg-surface-container-high rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 98.0%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-primary">98.0%</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100">
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" onclick="openDetails('Régulation Postes de Détente Gaz Naturel', 'GAZ-DET-08', 'Gaz Naturel', '4 jours (28 heures)', '820 DT', '10 stagiaires', 'Étalonnage des régulateurs de pression, clapets de sécurité et systèmes de comptage volumétrique des postes de livraison.')" title="Aperçu rapide" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Gérer les sessions" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Éditer la fiche" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Options supplémentaires" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6 : QSE-ISO-11 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Corporate engineering audit meeting at utility headquarters with architectural models, digital tablet audit checklists, professional lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQwCDnhXxYaJopFPH5CUg6pOT5f38CZRyi2_Oev8bWX3Trowubo1T1EguIi6P3SB_UdR2cm0Z8tTDOJG2OXLLrFt8NpwJKCBpkMCVcVe4kbAYdXatG1RyPtk_joBHnu2zlwXyj_0CucLcl1X3WcDyevh7MehbWIdYPOJXFGwfQ9L3sfM1Nx7zSv9fvlUxmRRQ9KeIt97hidsvXgjMqJ-MHIK_koAzWPBfF6JIRSvI"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">
+                    Auditeur Interne Système Intégré QSE (ISO 9001/14001/45001)
+                  </span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-[11px] font-bold">QSE-ISO-11</span>
+<span class="text-outline font-label-sm text-[11px]">Salle Multimédia 2</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Management &amp; QSE</span>
+<span class="text-outline font-body-sm text-[11px]">Conformité légale</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-badge-label text-badge-label uppercase font-semibold">
+                Management
+              </span>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">4 jours</span>
+<span class="text-outline font-body-sm text-body-sm">28 heures</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-bold text-on-surface">950 DT</span>
+<span class="text-outline font-label-sm text-[10px]">HT / stagiaire</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">1</span>
+<span class="text-outline font-body-sm text-body-sm">planifiée</span>
+</div>
+</td>
+<td class="py-4 px-3">
+<div class="flex items-center gap-2">
+<div class="w-16 bg-surface-container-high rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 95.8%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-primary">95.8%</span>
+</div>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100">
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" onclick="openDetails('Auditeur Interne Système Intégré QSE (ISO 9001/14001/45001)', 'QSE-ISO-11', 'Management', '4 jours (28 heures)', '950 DT', '15 stagiaires', 'Formation qualifiante pour la conduite des audits internes QSE selon les exigences de la norme ISO 19011.')" title="Aperçu rapide" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Gérer les sessions" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Éditer la fiche" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Options supplémentaires" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- PAGINATION MODERNE -->
+<div class="p-4 bg-surface-container-low/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="text-outline font-label-md text-label-md">
+        Affichage de <span class="font-bold text-on-surface">1</span> à <span class="font-bold text-on-surface">6</span> sur <span class="font-bold text-on-surface">48</span> formations répertoriées
+      </div>
+<div class="flex items-center gap-1.5">
+<button class="w-9 h-9 rounded-lg bg-surface-container-lowest text-outline hover:bg-surface-container-high flex items-center justify-center transition-colors disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-9 h-9 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold flex items-center justify-center shadow-sm" type="button">1</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">2</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">3</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">4</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">5</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- TIROIR LATÉRAL (DRAWER) DE CRÉATION & SYNTHÈSE DE FORMATION -->
+<div class="fixed inset-y-0 right-0 w-full max-w-xl bg-surface-container-lowest shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col" id="drawer-formation">
+<!-- Header Drawer -->
+<div class="p-space-lg bg-surface-container-low/80 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">assignment</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight" id="drawer-title">Fiche Pédagogique</h2>
+<span class="text-outline font-label-sm text-label-sm font-semibold uppercase" id="drawer-ref">STEG IT-CFP Bizerte</span>
+</div>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface transition-colors" onclick="document.getElementById('drawer-formation').classList.add('translate-x-full')" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Contenu du Tiroir -->
+<div class="flex-1 overflow-y-auto p-space-lg space-y-space-md">
+<!-- Onglets du Drawer -->
+<div class="flex border-b border-surface-container">
+<button class="pb-2.5 px-3 font-title-md text-title-md text-primary font-bold border-b-2 border-primary" type="button">1. Général &amp; Objectifs</button>
+<button class="pb-2.5 px-3 font-label-md text-label-md text-outline hover:text-on-surface" type="button">2. Programme journalier</button>
+<button class="pb-2.5 px-3 font-label-md text-label-md text-outline hover:text-on-surface" type="button">3. Supports &amp; Examens</button>
+</div>
+<!-- Formulaire / Champs d'édition -->
+<div class="space-y-4">
+<div>
+<label class="block font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Intitulé officiel de la formation</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none" id="input-title" type="text" value="Habilitation Électrique B2V / BR / BC Haute Tension"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Référence STEG</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" id="input-ref" type="text" value="ELEC-HT-01"/>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Capacité max. stagiaires</label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" id="input-capa" type="text" value="15 stagiaires"/>
+<span class="material-symbols-outlined absolute right-3 top-3 text-outline text-[18px]">group</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Filière / Domaine</label>
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none cursor-pointer" id="input-domain">
+<option>Distribution HT / BT</option>
+<option>Transport &amp; Réseaux Gaz</option>
+<option>Smart Grids</option>
+<option>Électrotechnique</option>
+<option>QSE &amp; Normes</option>
+</select>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Durée pédagogique</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none" id="input-duration" type="text" value="5 jours (35 heures)"/>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Objectifs pédagogiques &amp; Prérequis</label>
+<textarea class="w-full p-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none resize-none" id="input-objectives" rows="3">Formation habilitante obligatoire pour exécuter des travaux, consignations et manœuvres d'exploitation sur les réseaux et postes MT/HT de la STEG dans le strict respect de l'instruction générale UTE C18-510.</textarea>
+</div>
+<!-- Synthèse du programme par journée -->
+<div class="space-y-2 pt-2">
+<label class="block font-label-sm text-label-sm text-outline uppercase tracking-wider">Aperçu du déroulé par journée</label>
+<div class="space-y-2">
+<div class="p-3 rounded-xl bg-surface-container-low flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold flex items-center justify-center shrink-0">J1</div>
+<div class="text-body-sm font-body-sm">
+<span class="font-bold text-on-surface block">Dangers électriques &amp; Législation tunisienne</span>
+                Statistiques des accidents, seuils de tension et zones d'environnement électrique.
+              </div>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold flex items-center justify-center shrink-0">J2</div>
+<div class="text-body-sm font-body-sm">
+<span class="font-bold text-on-surface block">Procédures de Consignation en 5 étapes</span>
+                Séparation, condamnation, VAT, MALT et balisage matériel.
+              </div>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold flex items-center justify-center shrink-0">J3-4</div>
+<div class="text-body-sm font-body-sm">
+<span class="font-bold text-on-surface block">Mises en situation pratiques sur banc réel</span>
+                Manœuvres sur cellule MT, remplacement de fusibles HTA et manipulation de perches télescopiques.
+              </div>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold flex items-center justify-center shrink-0">J5</div>
+<div class="text-body-sm font-body-sm">
+<span class="font-bold text-on-surface block">Évaluation certificative &amp; Délivrance titre</span>
+                Épreuve théorique QCM standardisé STEG et contrôle pratique individualisé.
+              </div>
+</div>
+</div>
+</div>
+<!-- Fichiers supports de cours -->
+<div class="space-y-2 pt-2">
+<label class="block font-label-sm text-label-sm text-outline uppercase tracking-wider">Supports de cours associés (PDF)</label>
+<div class="space-y-2">
+<div class="p-2.5 rounded-xl bg-surface-container-high/60 flex items-center justify-between">
+<div class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-error text-[20px]">picture_as_pdf</span>
+<span class="font-label-md text-label-md text-on-surface truncate">Guide_Habilitation_HTA_STEG_v4.pdf</span>
+</div>
+<span class="font-label-sm text-[11px] text-outline shrink-0">4.8 Mo</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-high/60 flex items-center justify-between">
+<div class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-error text-[20px]">picture_as_pdf</span>
+<span class="font-label-md text-label-md text-on-surface truncate">Fiche_Consignation_Atelier_Bizerte.pdf</span>
+</div>
+<span class="font-label-sm text-[11px] text-outline shrink-0">1.2 Mo</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Drawer -->
+<div class="p-space-md bg-surface-container-low/90 flex items-center justify-between gap-3">
+<button class="px-4 py-2.5 rounded-xl text-outline hover:text-on-surface font-label-md text-label-md transition-colors" onclick="document.getElementById('drawer-formation').classList.add('translate-x-full')" type="button">
+        Annuler
+      </button>
+<div class="flex items-center gap-2">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="alert('Session planifiée avec succès !')" type="button">
+          Planifier une session
+        </button>
+<button class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-md hover:bg-primary-container transition-all" onclick="alert('Modifications enregistrées dans le référentiel STEG.'); document.getElementById('drawer-formation').classList.add('translate-x-full')" type="button">
+          Enregistrer
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function openDetails(title, ref, domain, duration, price, capacity, desc) {
+    const drawer = document.getElementById('drawer-formation');
+    document.getElementById('drawer-title').innerText = title;
+    document.getElementById('drawer-ref').innerText = ref + ' — ' + domain;
+    document.getElementById('input-title').value = title;
+    document.getElementById('input-ref').value = ref;
+    document.getElementById('input-domain').value = domain;
+    document.getElementById('input-duration').value = duration;
+    document.getElementById('input-capa').value = capacity;
+    document.getElementById('input-objectives').value = desc;
+    drawer.classList.remove('translate-x-full');
+  }
+
+  // Filtrage rapide instantané (micro-interaction)
+  document.getElementById('search-input').addEventListener('input', function(e) {
+    const query = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      if(text.includes(query)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+</script></main><footer class="w-full bg-surface-container-lowest py-3 px-gutter shadow-[0_-1px_4px_rgba(0,0,0,0.02)]"><div class="flex items-center justify-between text-outline font-label-sm text-label-sm"><span>STEG Direction de la Formation — Centre de Formation Professionnelle de Bizerte (IT-CFP-002)</span><div class="flex items-center gap-4"><span>v2.4.1-admin</span><span class="text-primary font-medium">Support Interne Ext. 4412</span></div></div></footer></div></body></html>

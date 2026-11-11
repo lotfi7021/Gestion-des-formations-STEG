@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"tertiary-container":"#825100","on-secondary-fixed-variant":"#004c69","tertiary-fixed":"#ffddb8","on-secondary-container":"#004d6a","on-error":"#ffffff","inverse-surface":"#213145","on-primary-fixed-variant":"#0039b5","surface":"#f8f9ff","on-error-container":"#93000a","on-tertiary":"#ffffff","on-tertiary-fixed-variant":"#653e00","surface-bright":"#f8f9ff","secondary-container":"#40c2fd","surface-dim":"#cbdbf5","on-tertiary-container":"#ffcb8f","surface-variant":"#d3e4fe","tertiary":"#623c00","primary":"#0037b0","surface-tint":"#2151da","surface-container":"#e5eeff","on-secondary-fixed":"#001e2c","outline-variant":"#c4c5d7","primary-fixed-dim":"#b7c4ff","error-container":"#ffdad6","outline":"#747686","surface-container-lowest":"#ffffff","primary-fixed":"#dce1ff","primary-container":"#1d4ed8","secondary-fixed-dim":"#7bd0ff","surface-container-low":"#eff4ff","on-primary-container":"#cad3ff","inverse-primary":"#b7c4ff","on-primary-fixed":"#001551","on-secondary":"#ffffff","on-surface":"#0b1c30","background":"#f8f9ff","secondary-fixed":"#c4e7ff","secondary":"#00668a","surface-container-high":"#dce9ff","tertiary-fixed-dim":"#ffb95f","on-tertiary-fixed":"#2a1700","error":"#ba1a1a","on-primary":"#ffffff","on-background":"#0b1c30","on-surface-variant":"#434655","inverse-on-surface":"#eaf1ff","surface-container-highest":"#d3e4fe"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-lg":"1.5rem","space-xl":"2rem","gutter-mobile":"1rem","margin-mobile":"1rem","space-xs":"0.25rem",margin:"2rem","space-sm":"0.5rem","space-md":"1rem",gutter:"1.5rem"},fontFamily:{"body-md":["Inter"],"display-hero":["Plus Jakarta Sans"],"display-hero-mobile":["Plus Jakarta Sans"],"label-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"body-lg":["Inter"],"headline-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"label-sm":["Inter"],"badge-label":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Inter"]},fontSize:{"body-md":["14px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"400"}],"display-hero":["40px",{lineHeight:"48px",letterSpacing:"-0.025em",fontWeight:"800"}],"display-hero-mobile":["30px",{lineHeight:"38px",letterSpacing:"-0.02em",fontWeight:"800"}],"label-md":["14px",{lineHeight:"20px",letterSpacing:"0.005em",fontWeight:"500"}],"headline-sm":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",letterSpacing:"0em",fontWeight:"400"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-lg-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"700"}],"title-md":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"badge-label":["11px",{lineHeight:"14px",letterSpacing:"0.03em",fontWeight:"600"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"body-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"400"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 max-w-7xl mx-auto px-6 flex items-center justify-between gap-4"><div class="flex items-center gap-3"><img alt="Logo steg_form Bizerte" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrA6dLLTEq5_kcATdvlsI3FiYt2T2Tj5TNPtzO8mB_gfDZE66QM_9_T89KTKRvK4dQyQZrfF27GsCNrGhZwGbq_KoZZJE9G_MboKRHvBUmS3cBXHu8ePbKtcSDFMNWZVQ6P8FopuBwfAj57uj77moHUAmXcznOgBxe298z4r_yNDqaB8SeOVV_P5VXK64wj81HzdPH7J2GWKr2A1bwb9lD9amfVERI18h4rocTcg4WM"/><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-title-md font-bold tracking-tight text-primary">steg_form</span><span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-badge-label text-badge-label font-bold uppercase">Bizerte</span></div><span class="font-label-sm text-body-sm text-on-surface-variant hidden sm:inline-block">Direction de la Formation</span></div></div><nav class="hidden xl:flex items-center gap-6" data-active-classes="text-primary font-bold"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="accueil" href="#">Accueil</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="formations" href="#">Formations</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="a-propos" href="#">À propos</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="contact" href="#">Contact</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="espace-formateur" href="#">Espace Formateur</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="administration" href="#">Administration</a></nav><div class="flex items-center gap-3"><button aria-label="Basculer thème" class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-xl block">light_mode</span></button><div class="relative"><button aria-label="Notifications" class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors relative" type="button"><span class="material-symbols-outlined text-xl block">notifications</span><span class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-error text-on-error font-badge-label text-badge-label font-bold">3</span></button></div><a class="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-gradient-to-r from-primary-container to-[#38bdf8] text-on-primary font-label-md text-label-md font-semibold shadow-sm hover:opacity-95 transition-opacity" data-path="connexion" href="#">Connexion / Inscription</a><div class="relative flex items-center gap-2 pl-2"><div class="relative"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU2eooMTlr49uMgj4rCCXcLwehrDgBVyNaZx_by3RD_6J0FrIVZ-1vU2OR3E0L57HmJoo_P1Q7AjZedKt14WEEc_79BcOAyuKcLximSkZ181WGP5dtcGyQtH7yVzxlOuDYEFzybZ5V9-JUQoZiIqB1h_-fSZJ5Yo1Cv76wrwd2EIAez7FR_FqSCdMB37mpWWyPSCcboiU0BmfTI63ebtg1D6CrKdhYYNw5TuUzzQY"/><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-surface"></span></div><button aria-label="Menu profil" class="p-1 text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined text-lg block">expand_more</span></button></div></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
+<!-- Top Operational Breadcrumb bar -->
+<div class="w-full bg-surface-container-low py-3">
+<div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+<nav aria-label="Fil d'Ariane" class="flex items-center space-x-2 font-label-sm text-label-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-base">home</span>
+<span>Accueil</span>
+</a>
+<span class="text-outline-variant">/</span>
+<a class="hover:text-primary transition-colors" href="#">Catalogue Opérationnel</a>
+<span class="text-outline-variant">/</span>
+<a class="hover:text-primary transition-colors" href="#">Sécurité &amp; Habilitations</a>
+<span class="text-outline-variant">/</span>
+<span class="text-primary font-semibold truncate max-w-xs sm:max-w-md">Habilitation B2V / BR / BC HT</span>
+</nav>
+<div class="hidden md:flex items-center gap-2">
+<span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Centre Agréé Bizerte • Session 2025</span>
+</div>
+</div>
+</div>
+<!-- Hero Header Module with Technical Blueprint Atmosphere -->
+<section class="relative w-full overflow-hidden bg-gradient-to-br from-primary-fixed to-surface-container-lowest py-10 px-6">
+<div class="max-w-7xl mx-auto relative z-10">
+<div class="flex flex-wrap items-center gap-2 mb-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary font-badge-label text-badge-label font-bold uppercase tracking-wider shadow-sm">
+<span class="material-symbols-outlined text-sm">bolt</span>
+          Habilitation Réglementaire STEG
+        </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-primary font-badge-label text-badge-label font-semibold">
+<span class="material-symbols-outlined text-sm">verified_user</span>
+          Agrément CNFCPP N° 21/504
+        </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant font-badge-label text-badge-label font-medium">
+<span class="material-symbols-outlined text-sm">sync</span>
+          Recyclage Triennal (3 ans)
+        </span>
+<span class="ml-auto font-label-sm text-label-sm text-on-surface-variant font-semibold bg-surface-container-lowest px-2.5 py-1 rounded-lg shadow-sm">
+          RÉF. INTERNE : <span class="text-primary font-bold">ELEC-HT-01</span>
+</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<div class="lg:col-span-8 space-y-4">
+<h1 class="font-display-hero text-headline-lg lg:text-display-hero font-extrabold text-on-surface tracking-tight leading-tight">
+            Habilitation Électrique <span class="text-primary-container">B2V / BR / BC</span> Haute Tension (HTA/HTB)
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
+            Formation pratique et théorique certifiante conçue pour les techniciens de maintenance réseau, exploitants de postes sources 225/30 kV, et chefs de manœuvre de la Société Tunisienne de l'Électricité et du Gaz.
+          </p>
+<div class="flex flex-wrap items-center gap-4 pt-2">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary">location_on</span>
+<span>Plateforme Technique Bizerte (Zone Portuaire)</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary">engineering</span>
+<span>Cellules SF6 &amp; Bancs d'Essais Réels</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary">workspace_premium</span>
+<span>Délivrance de l'Avis Réglementaire</span>
+</div>
+</div>
+</div>
+<!-- Metric Highlight Cards -->
+<div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex items-center justify-between">
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Public cible</span>
+<p class="font-title-md text-title-md font-bold text-on-surface">Technicien / Ingénieur</p>
+<span class="font-body-sm text-body-sm text-outline">Niveaux III à V • Exploitation HT</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl">school</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex items-center justify-between">
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Volume Horaire</span>
+<p class="font-title-md text-title-md font-bold text-on-surface">5 Jours (35 Heures)</p>
+<span class="font-body-sm text-body-sm text-secondary font-medium">60% Pratique sur banc d'essais</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-2xl">timer</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex items-center justify-between">
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Tarif Conventionné</span>
+<p class="font-title-md text-title-md font-bold text-primary-container">850 DT HT <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">/ stagiaire</span></p>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Prise en charge TFP / CNFCPP</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl">payments</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Dual-Column Content Structure -->
+<div class="max-w-7xl mx-auto px-6 py-10 w-full">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- LEFT COLUMN (2/3 -> 8 Cols) -->
+<div class="lg:col-span-8 space-y-8">
+<!-- Photo & Facility Overview Asset -->
+<div class="relative rounded-2xl overflow-hidden shadow-md bg-surface-container-high h-64 lg:h-72">
+<img class="w-full h-full object-cover" data-alt="Intérieur d'un atelier d'entraînement haute tension moderne STEG Bizerte avec des cellules électriques blindées SF6, des disjoncteurs industriels 225kV, des panneaux de signalisation de sécurité haute tension jaunes et des mannequins d'entraînement en combinaison d'intervention arc flash électrique sous un éclairage néon industriel clair et professionnel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgm8BDErn0mV0fbJUmg2rA4T-4N8Yezku7rzvf8XBv2MMbfQs3s3PV5vcSMR1xmNND4v671i09bSmrC1XziaBN5-vQjMeHQoSvq1zJlWIl61yvoLnB0P2Qh2vAwLG0U7H3bJ9kW2r3mzy0JiEUVezNIPZg81sdc0hEUycXTYTuzdC6aDkOa0Nq2HY_NYTcLzu0Yt4XXZsufA_tgAvlYpL9ExFIk_nGPrfLyqXeEck"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/90 via-on-surface/30 to-transparent flex flex-col justify-end p-6">
+<div class="flex items-center justify-between text-on-primary">
+<div>
+<span class="px-2.5 py-0.5 rounded bg-primary text-on-primary font-badge-label text-badge-label font-bold uppercase mb-1 inline-block">Laboratoire Dédié</span>
+<p class="font-title-md text-title-md font-bold text-on-primary">Atelier Électrique HTA/HTB - Salle Pédagogique B12</p>
+<p class="font-body-sm text-body-sm text-on-primary-container">Plateforme de mise en situation réelle avec sectionneurs et cellules d'isolement sous tension contrôlée.</p>
+</div>
+<div class="hidden sm:flex items-center gap-2 bg-surface-container-lowest/20 backdrop-blur-md px-3 py-1.5 rounded-lg text-on-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-base">safety_check</span>
+<span>Norme UTE C 18-510</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Pedagogy & Scope Bento Box -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Objectifs Pédagogiques -->
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xl">track_changes</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Compétences Visées</h2>
+</div>
+<ul class="space-y-3 font-body-md text-body-md text-on-surface-variant">
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-lg mt-0.5 shrink-0">check_circle</span>
+<span>Exécuter des manœuvres d'exploitation de consignation et de déconsignation en cellule HTA/HTB.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-lg mt-0.5 shrink-0">check_circle</span>
+<span>Rédiger et valider les attestations de consignation, autorisations de travail et avis d'exécution.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-lg mt-0.5 shrink-0">check_circle</span>
+<span>Identifier les zones d'environnement et de voisinage électrique selon la norme UTE C 18-510.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-lg mt-0.5 shrink-0">check_circle</span>
+<span>Maîtriser les procédures de sauvetage et d'intervention d'urgence face au risque d'arc électrique.</span>
+</li>
+</ul>
+</div>
+<!-- Prérequis Légaux & Matériels -->
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-xl">fact_check</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Prérequis &amp; Éligibilité</h2>
+</div>
+<div class="space-y-3">
+<div class="p-3 rounded-xl bg-surface-container-low">
+<p class="font-title-md text-title-md font-semibold text-on-surface">1. Qualification Technique</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Titulaire d'un BTP/BTS Électrotechnique, Licence ou Diplôme d'Ingénieur STEG ou équivalent agréé.</p>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low">
+<p class="font-title-md text-title-md font-semibold text-on-surface">2. Aptitude Médicale STEG</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Fiche d'aptitude médicale du travail à jour ne présentant aucune contre-indication aux travaux sous tension.</p>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low">
+<p class="font-title-md text-title-md font-semibold text-on-surface">3. Dotation EPI Personnelle</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Présence obligatoire dès le Jour 1 avec chaussures de sécurité isolantes et tenue ignifugée réglementaire.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Programme Détaillé Module par Module (5 Jours) -->
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-6">
+<div class="flex items-center justify-between flex-wrap gap-4">
+<div>
+<span class="font-label-sm text-label-sm uppercase font-bold text-primary tracking-wide">Déroulé Pédagogique</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Programme de la Semaine (35h)</h2>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold">5 Modules Clés</span>
+<span class="px-2.5 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">Banc d'Essai HTA</span>
+</div>
+</div>
+<div class="space-y-4">
+<!-- Jour 1 -->
+<div class="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center font-bold text-title-md shrink-0">
+                    J1
+                  </div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Normes UTE C 18-510, Lois Physiques &amp; Risques d'Arc Électrique</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                      Effets physiologiques du courant électrique (alternatif/continu), distances minimales d'approche (DMA), délimitation des zones de voisinage en HTA (1kV à 50kV) et HTB (&gt;50kV). Responsabilités juridiques du chargé de consignation (BC) et de travaux (B2V).
+                    </p>
+</div>
+</div>
+<span class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-surface-container-highest text-primary font-badge-label text-badge-label font-bold">7h Théorie</span>
+</div>
+</div>
+<!-- Jour 2 -->
+<div class="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold text-title-md shrink-0">
+                    J2
+                  </div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Manœuvres et Procédure de Consignation en Cellule MT/HT</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                      Les 4 étapes impératives de la consignation : Séparation, Condamnation, Vérification d'Absence de Tension (VAT avec perche normalisée), Mise à la terre et en court-circuit (MALT/CC). Utilisation des carnets de consignation STEG.
+                    </p>
+</div>
+</div>
+<span class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-surface-container-highest text-primary font-badge-label text-badge-label font-bold">7h Mixte</span>
+</div>
+</div>
+<!-- Jour 3 -->
+<div class="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold text-title-md shrink-0">
+                    J3
+                  </div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Équipements de Protection Individuelle et Collective (EPI / EPC)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                      Contrôle avant emploi des gants composites isolants classe 3 et 4, écran facial anti-arc (ASTM F2178), cadenas de condamnation, balisage de zone par écran isolant rigide et nappe de protection. Étalonnage et testeur pneumatique de gants.
+                    </p>
+</div>
+</div>
+<span class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-surface-container-highest text-primary font-badge-label text-badge-label font-bold">7h Pratique</span>
+</div>
+</div>
+<!-- Jour 4 -->
+<div class="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold text-title-md shrink-0">
+                    J4
+                  </div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Travaux Pratiques en Atelier HTB &amp; Simulation d'Incident Réseau</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                      Mise en situation sur cellule réelle à coupure SF6. Remplacement de fusibles HTA sous protocole B2V. Gestion d'une alerte d'isolement, procédure d'évacuation de blessé sur échelle et transmission d'alerte au Centre de Conduite Réseau (CCR).
+                    </p>
+</div>
+</div>
+<span class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-badge-label text-badge-label font-bold">7h Atelier</span>
+</div>
+</div>
+<!-- Jour 5 -->
+<div class="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-xl bg-secondary text-on-secondary flex items-center justify-center font-bold text-title-md shrink-0">
+                    J5
+                  </div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Évaluation Pratique sur Banc, Examen QCM &amp; Délivrance de l'Avis</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                      Épreuve pratique individuelle notée sur banc de manœuvre sous supervision de la commission d'examen STEG. Épreuve théorique QCM standardisée de 40 questions (seuil de réussite : 80%). Remise de l'avis officiel pour délivrance du titre par l'employeur.
+                    </p>
+</div>
+</div>
+<span class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-surface-container-highest text-primary font-badge-label text-badge-label font-bold">7h Examen</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Assistant IA STEG Pédagogique Encart -->
+<div class="p-6 rounded-2xl bg-[#f5f3ff] shadow-sm flex flex-col md:flex-row gap-5 items-start">
+<div class="w-12 h-12 rounded-2xl bg-[#ede9fe] text-[#6d28d9] flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-2xl">neurology</span>
+</div>
+<div class="space-y-3 flex-1">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-full bg-[#ede9fe] text-[#6d28d9] font-badge-label text-badge-label font-bold">Module Intelligent</span>
+<h3 class="font-title-md text-title-md font-bold text-[#2e1065]">Assistant IA STEG Pédagogique</h3>
+</div>
+<p class="font-body-md text-body-md text-[#4c1d95]">
+              Besoin de vérifier vos prérequis, de comprendre les différences entre BR, BC et B2V, ou de consulter un extrait du plan de cours ? Posez vos questions au tuteur pédagogique IA disponible 24/7.
+            </p>
+<div class="flex flex-wrap gap-2 pt-1">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-[#6d28d9] font-label-sm text-label-sm font-semibold shadow-sm hover:bg-[#ede9fe] transition-colors" onclick="askAiQuestion('Ai-je le bon diplôme pour le niveau BC ?')" type="button">
+                "Puis-je passer BC avec un BTP Électromécanique ?"
+              </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-[#6d28d9] font-label-sm text-label-sm font-semibold shadow-sm hover:bg-[#ede9fe] transition-colors" onclick="askAiQuestion('Quelle est la différence entre B1V et B2V ?')" type="button">
+                "Différence manœuvre d'ordre BR vs BC ?"
+              </button>
+</div>
+<div class="hidden p-3.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm text-body-sm shadow-sm" id="ai-response-box">
+<div class="flex items-center gap-2 text-[#6d28d9] font-semibold mb-1">
+<span class="material-symbols-outlined text-base">smart_toy</span>
+<span>Réponse instantanée IA STEG :</span>
+</div>
+<p class="text-on-surface-variant" id="ai-response-text"></p>
+</div>
+</div>
+</div>
+<!-- Prochaines Sessions Programmées au CFP Bizerte -->
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-6">
+<div class="flex items-center justify-between flex-wrap gap-3">
+<div>
+<span class="font-label-sm text-label-sm uppercase font-bold text-primary tracking-wide">Planification 2025</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Prochaines Sessions Disponibles</h2>
+</div>
+<span class="text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-primary">calendar_month</span>
+              Centre de Formation Professionnelle Bizerte
+            </span>
+</div>
+<div class="space-y-4">
+<!-- Session 1: 18 au 22 Février 2025 -->
+<div class="p-5 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-all">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-2 flex-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold text-primary">Session #2025-HTB-04</span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#fef3c7] text-[#b45309] font-badge-label text-badge-label font-bold">Presque Complet</span>
+</div>
+<div class="flex flex-wrap items-center gap-4 text-on-surface-variant font-label-md text-label-md">
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="material-symbols-outlined text-primary text-base">date_range</span>
+                      18 au 22 Février 2025
+                    </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-base">room</span>
+                      Atelier HTB • Salle B12
+                    </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-base">person</span>
+                      Formateur : M. Nizar Ben Salah
+                    </span>
+</div>
+<!-- Progress bar for gauge -->
+<div class="pt-1 max-w-sm">
+<div class="flex justify-between font-label-sm text-label-sm mb-1 text-on-surface-variant">
+<span>Jauge stagiaires</span>
+<span class="font-bold text-on-surface">14 / 15 inscrits (93%)</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 93%"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container shadow-sm transition-all" onclick="selectSession('2025-HTB-04', '18 au 22 Février 2025')" type="button">
+                    S'inscrire
+                  </button>
+</div>
+</div>
+</div>
+<!-- Session 2: 15 au 19 Mars 2025 -->
+<div class="p-5 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-all">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-2 flex-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold text-primary">Session #2025-HTB-05</span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#d1fae5] text-[#065f46] font-badge-label text-badge-label font-bold">Inscriptions Ouvertes</span>
+</div>
+<div class="flex flex-wrap items-center gap-4 text-on-surface-variant font-label-md text-label-md">
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="material-symbols-outlined text-primary text-base">date_range</span>
+                      15 au 19 Mars 2025
+                    </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-base">room</span>
+                      Atelier HTB • Salle B12
+                    </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-base">person</span>
+                      Formateur : Ing. Karim Ayari
+                    </span>
+</div>
+<div class="pt-1 max-w-sm">
+<div class="flex justify-between font-label-sm text-label-sm mb-1 text-on-surface-variant">
+<span>Jauge stagiaires</span>
+<span class="font-bold text-on-surface">6 / 15 inscrits (40%)</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full" style="width: 40%"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container shadow-sm transition-all" onclick="selectSession('2025-HTB-05', '15 au 19 Mars 2025')" type="button">
+                    S'inscrire
+                  </button>
+</div>
+</div>
+</div>
+<!-- Session 3: 12 au 16 Avril 2025 -->
+<div class="p-5 rounded-2xl bg-surface-container-low opacity-75">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-2 flex-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold text-outline">Session #2025-HTB-06</span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#fee2e2] text-[#991b1b] font-badge-label text-badge-label font-bold">Complet</span>
+</div>
+<div class="flex flex-wrap items-center gap-4 text-on-surface-variant font-label-md text-label-md">
+<span class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-base">date_range</span>
+                      12 au 16 Avril 2025
+                    </span>
+<span class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-base">room</span>
+                      Atelier HTB
+                    </span>
+<span class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-base">person</span>
+                      Formateur : M. Nizar Ben Salah
+                    </span>
+</div>
+<div class="pt-1 max-w-sm">
+<div class="flex justify-between font-label-sm text-label-sm mb-1 text-outline">
+<span>Jauge stagiaires</span>
+<span class="font-bold text-error">15 / 15 (100% complet)</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 100%"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-5 py-2.5 rounded-xl bg-surface-container-highest text-outline font-label-md text-label-md font-semibold cursor-not-allowed" disabled="" type="button">
+                    Liste d'attente
+                  </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Instructor Profiles Showcase -->
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-sm space-y-4">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Corps Enseignant &amp; Experts du Pôle Bizerte</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="p-4 rounded-xl bg-surface-container-low flex items-center gap-4">
+<img class="w-14 h-14 rounded-full object-cover shadow-sm shrink-0" data-alt="Portrait en plan rapproché d'un ingénieur tunisien senior en électricité portant un casque de sécurité blanc réglementaire STEG et un polo bleu roi avec badge officiel du centre de formation STEG Bizerte, arrière-plan de laboratoire haute tension flouté." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDE70Qb_aMmDupB9qAWEuDvA4R5dO9ApvGoIskrFloTelofFALzNEZmL84GnzrpeuAeLxxGefW-RQxSuSy8kGepLPQkuunLcTXrB6WazCnvKJe2GcTBB7PVwsLTEMrBnWud-yB_IMJABoLJeRm5-_99xSYkBSkp0nI5rdDyHW-5OrsHbIRxSbDrJoxdlarHcaj7CkFotUmdilTbt8j2mNP3xaDx-OiVOJNM3i2HxDw"/>
+<div>
+<p class="font-title-md text-title-md font-bold text-on-surface">M. Nizar Ben Salah</p>
+<p class="font-body-sm text-body-sm text-primary font-medium">Expert Réseaux &amp; Postes 225 kV</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">22 ans d'expérience opérationnelle STEG</p>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-low flex items-center gap-4">
+<img class="w-14 h-14 rounded-full object-cover shadow-sm shrink-0" data-alt="Portrait d'un ingénieur formateur en génie électrique de la STEG souriant, en tenue de sécurité industrielle bleue avec lunettes de protection et écusson de la Direction de la Formation de Bizerte, devant un banc de test informatique électrique." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOvkuL7CPs5d2c-YvpkBOrDBuzgPT8bNO3Thn4OxQ9vmD59w7tFzV0vFuSqZXdxjGK3Orz3jLk__oy6PU2dVZQH2dh_7xfx-JBHkO4B4Ccx6zfkDcR65AX_7WqvnJSYBHfAKwynxds9yQb8p7zaH5t7ax2clwG_LoWGP_TJGo_jNLwoxiPMXHgHw4_p6ICPrunHshVTwjsjM5GJWDihuU5XZuThM0v0ZA1nHgQ5sQ"/>
+<div>
+<p class="font-title-md text-title-md font-bold text-on-surface">Ing. Karim Ayari</p>
+<p class="font-body-sm text-body-sm text-primary font-medium">Responsable Sécurité &amp; Consignation HT</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Formateur Certifié CNFCPP</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN (1/3 -> 4 Cols) : Sticky Booking & Administration Deck -->
+<div class="lg:col-span-4 space-y-6">
+<!-- Fiche d'inscription Rapide Card -->
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-md space-y-5 sticky top-24">
+<div class="flex items-center justify-between pb-3">
+<div>
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase">Inscription Directe</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Réserver Votre Place</h3>
+</div>
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary font-bold">
+<span class="material-symbols-outlined">how_to_reg</span>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">Frais pédagogiques :</span>
+<span class="font-headline-sm text-headline-sm font-extrabold text-primary-container">850 DT <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">HT</span></span>
+</div>
+<form class="space-y-4" id="registrationForm" onsubmit="event.preventDefault(); triggerCashPaymentModal();">
+<!-- Session selector -->
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md font-medium text-on-surface" for="sessionSelect">Session Choisie</label>
+<select class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none shadow-sm" id="sessionSelect">
+<option value="2025-HTB-04">18 - 22 Fév 2025 (#2025-HTB-04) - 1 place dispo</option>
+<option value="2025-HTB-05">15 - 19 Mars 2025 (#2025-HTB-05) - 9 places dispo</option>
+</select>
+</div>
+<!-- Participant Information -->
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md font-medium text-on-surface" for="matricule">Matricule STEG / CIN</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none shadow-sm" id="matricule" placeholder="Ex: 84920 ou 08765432" required="" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md font-medium text-on-surface" for="nomStagiaire">Nom &amp; Prénom du Stagiaire</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none shadow-sm" id="nomStagiaire" placeholder="Ex: Mohamed Ben Arfa" required="" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md font-medium text-on-surface" for="district">District STEG ou Entreprise</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none shadow-sm" id="district" placeholder="Ex: District Bizerte / Direction Transport" required="" type="text"/>
+</div>
+<!-- CTA Button -->
+<button class="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary-container to-[#38bdf8] text-on-primary font-label-md text-label-md font-bold shadow-md hover:opacity-95 transition-opacity flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-xl">check</span>
+<span>S'inscrire à cette session (850 DT)</span>
+</button>
+</form>
+<!-- Modal Trigger / Guichet Payment Notice Box -->
+<div class="p-4 rounded-xl bg-surface-container-low space-y-2">
+<div class="flex items-center gap-2 text-primary font-title-md text-title-md font-semibold">
+<span class="material-symbols-outlined text-lg">local_atm</span>
+<span>Paiement en espèces au guichet</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Pour les candidatures hors bon de commande district, le règlement s'effectue directement auprès du guichet de régie du Centre CFP Bizerte. Un reçu provisoire est généré immédiatement.
+            </p>
+<button class="text-primary font-label-sm text-label-sm font-semibold hover:underline flex items-center gap-1 pt-1" onclick="openPaymentModalDirect()" type="button">
+<span>Voir les modalités de validation de caisse</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- Official PDF Download Block -->
+<div class="pt-2">
+<a class="w-full py-2.5 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors flex items-center justify-between text-on-surface group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-error text-2xl group-hover:scale-110 transition-transform">picture_as_pdf</span>
+<div class="text-left">
+<p class="font-label-md text-label-md font-semibold">Programme Officiel Signé</p>
+<span class="font-body-sm text-body-sm text-on-surface-variant">PDF • 1.4 Mo • Validé Direction</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-xl">download</span>
+</a>
+</div>
+<!-- Pédagogical Department Direct Contact -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm space-y-3">
+<span class="font-badge-label text-badge-label uppercase text-on-surface-variant font-bold">Contact Responsable Pédagogique</span>
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-lg">contact_mail</span>
+</div>
+<div class="space-y-0.5">
+<p class="font-title-md text-title-md font-bold text-on-surface">Coordination Filière Électricité</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Direction de la Formation Bizerte</p>
+<div class="pt-1.5 space-y-1">
+<div class="flex items-center gap-2 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-sm">phone</span>
+<span>+216 72 431 018 (Poste 405)</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-sm">mail</span>
+<span>cfp.bizerte.elec@steg.com.tn</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- MODAL / DIALOGUE : Modalités de Paiement Espèces au Guichet CFP -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center bg-on-surface/40 backdrop-blur-sm p-4" id="cashPaymentModal">
+<div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<!-- Modal Header -->
+<div class="p-6 bg-gradient-to-r from-primary to-primary-container text-on-primary flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-on-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">point_of_sale</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold">Règlement au Guichet CFP</h3>
+<p class="font-body-sm text-body-sm text-on-primary-container">Centre de Formation Professionnelle STEG Bizerte</p>
+</div>
+</div>
+<button class="p-1 rounded-lg hover:bg-on-primary/10 transition-colors" onclick="closeCashPaymentModal()" type="button">
+<span class="material-symbols-outlined text-2xl">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-6 space-y-5">
+<div class="p-4 rounded-xl bg-surface-container-low flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Montant Total à régler :</span>
+<p class="font-headline-sm text-headline-sm font-black text-primary">850,000 DT <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">TTC/HT conventionné</span></p>
+</div>
+<span class="px-3 py-1 rounded-full bg-[#fef3c7] text-[#b45309] font-badge-label text-badge-label font-bold">En attente de caisse</span>
+</div>
+<div class="space-y-3 font-body-md text-body-md text-on-surface">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl shrink-0 mt-0.5">receipt_long</span>
+<div>
+<p class="font-semibold">1. Reçu provisoire de pré-inscription</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Un numéro de pré-dossier avec code-barres unique est édité dès confirmation de votre formulaire.</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl shrink-0 mt-0.5">schedule</span>
+<div>
+<p class="font-semibold">2. Dépôt sous 48 heures ouvrables</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Présentez-vous à la régie financière du CFP Bizerte (Rue de Tunis, Bâtiment Administratif RDC) muni du reçu.</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl shrink-0 mt-0.5">verified</span>
+<div>
+<p class="font-semibold">3. Validation définitive sous 24h</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dès l'encaissement, l'administration STEG valide la convocation officielle par SMS et courriel du stagiaire.</p>
+</div>
+</div>
+</div>
+<!-- Notification box -->
+<div class="p-3.5 rounded-xl bg-surface-container text-on-surface-variant font-body-sm text-body-sm flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary">info</span>
+<span>Horaires régie : Lundi au Vendredi de 08h00 à 13h30.</span>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="p-6 bg-surface-container-low flex flex-col sm:flex-row items-center justify-end gap-3">
+<button class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors" onclick="closeCashPaymentModal()" type="button">
+          Fermer
+        </button>
+<button class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container shadow-sm transition-colors flex items-center justify-center gap-1.5" onclick="confirmGuichetBooking()" type="button">
+<span class="material-symbols-outlined text-base">print</span>
+<span>Générer le Bon de Caisse</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Interactive Logic for Session Selector, IA Tutor & Payment Modal -->
+<script>
+    function selectSession(sessionId, sessionDate) {
+      const selectElement = document.getElementById('sessionSelect');
+      if (selectElement) {
+        for (let i = 0; i < selectElement.options.length; i++) {
+          if (selectElement.options[i].value === sessionId) {
+            selectElement.selectedIndex = i;
+            break;
+          }
+        }
+      }
+      // Smooth scroll to form
+      const form = document.getElementById('registrationForm');
+      if (form) {
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Subtle focus highlight
+        selectElement.classList.add('bg-surface-container-high');
+        setTimeout(() => selectElement.classList.remove('bg-surface-container-high'), 1200);
+      }
+    }
+
+    function triggerCashPaymentModal() {
+      const modal = document.getElementById('cashPaymentModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function openPaymentModalDirect() {
+      const modal = document.getElementById('cashPaymentModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeCashPaymentModal() {
+      const modal = document.getElementById('cashPaymentModal');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function confirmGuichetBooking() {
+      alert("Votre bon de caisse provisoire Réf: CFP-REG-2025-089 a été généré avec succès. Présentez-vous à la régie du centre avec vos 850 DT HT sous 48h.");
+      closeCashPaymentModal();
+    }
+
+    function askAiQuestion(query) {
+      const box = document.getElementById('ai-response-box');
+      const text = document.getElementById('ai-response-text');
+      if (box && text) {
+        box.classList.remove('hidden');
+        text.innerHTML = '<span class="italic text-on-surface-variant">Analyse du référentiel STEG...</span>';
+        setTimeout(() => {
+          if (query.includes('diplôme') || query.includes('BTP')) {
+            text.innerHTML = "<strong>Oui, tout à fait.</strong> Le BTP Électromécanique ou Électrotechnique ouvre droit au titre <strong>BC (Chargé de consignation)</strong> et <strong>BR (Chargé d'intervention générale)</strong> après validation du module pratique de 5 jours et sous réserve de l'aptitude médicale valide délivrée par la médecine du travail STEG.";
+          } else {
+            text.innerHTML = "<strong>Différence normative :</strong> Le symbole <strong>BR</strong> habilite aux interventions générales d'entretien et de dépannage (circuits terminaux BT &amp; consignations limitées). Le symbole <strong>BC</strong> confère la responsabilité exclusive d'effectuer les 4 étapes de consignation d'un ouvrage pour le compte d'un tiers (chargé de travaux B2V).";
+          }
+        }, 400);
+      }
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] mt-16"><div class="max-w-7xl mx-auto px-6 py-12"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"><div class="space-y-4"><div class="flex items-center gap-2"><img alt="Logo steg_form Bizerte" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrA6dLLTEq5_kcATdvlsI3FiYt2T2Tj5TNPtzO8mB_gfDZE66QM_9_T89KTKRvK4dQyQZrfF27GsCNrGhZwGbq_KoZZJE9G_MboKRHvBUmS3cBXHu8ePbKtcSDFMNWZVQ6P8FopuBwfAj57uj77moHUAmXcznOgBxe298z4r_yNDqaB8SeOVV_P5VXK64wj81HzdPH7J2GWKr2A1bwb9lD9amfVERI18h4rocTcg4WM"/><span class="font-headline-sm text-title-md font-bold text-primary">steg_form</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Direction de la Formation - Centre Bizerte. Pôle d'excellence dédié au développement des compétences techniques, industrielles et managériales de la STEG.</p><div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-primary font-badge-label text-badge-label font-semibold"><span class="material-symbols-outlined text-sm">verified</span>Centre Accrédité CNFCPP &amp; ISO 9001</div></div><div class="space-y-3"><h3 class="font-title-md text-title-md font-semibold text-on-surface">Plateforme</h3><ul class="space-y-2 font-body-sm text-body-sm"><li class="text-on-surface-variant hover:text-primary transition-colors"><a data-path="formations" href="#">Catalogue des formations</a></li><li class="text-on-surface-variant hover:text-primary transition-colors"><a data-path="calendrier-des-sessions" href="#">Calendrier des sessions</a></li><li class="text-on-surface-variant hover:text-primary transition-colors"><a data-path="pointage-presence-qr" href="#">Pointage présence QR</a></li><li class="text-on-surface-variant hover:text-primary transition-colors"><a data-path="verification-certificats" href="#">Vérification certificats</a></li></ul></div><div class="space-y-3"><h3 class="font-title-md text-title-md font-semibold text-on-surface">Société STEG</h3><ul class="space-y-2 font-body-sm text-body-sm"><li class="text-on-surface-variant hover:text-primary transition-colors"><a href="#">Direction générale STEG</a></li><li class="text-on-surface-variant hover:text-primary transition-colors"><a href="#">Centre de formation Bizerte</a></li><li class="text-on-surface-variant hover:text-primary transition-colors"><a href="#">Portail RH interne STEG</a></li><li class="text-on-surface-variant hover:text-primary transition-colors"><a href="#">Politique Santé &amp; Sécurité (HSE)</a></li></ul></div><div class="space-y-3"><h3 class="font-title-md text-title-md font-semibold text-on-surface">Contact &amp; Accès</h3><ul class="space-y-2.5 font-body-sm text-body-sm text-on-surface-variant"><li class="flex items-start gap-2"><span class="material-symbols-outlined text-base text-primary shrink-0">location_on</span><span>Rue de Tunis, 7000 Bizerte - Tunisie</span></li><li class="flex items-center gap-2"><span class="material-symbols-outlined text-base text-primary shrink-0">call</span><span>+216 72 431 000</span></li><li class="flex items-center gap-2"><span class="material-symbols-outlined text-base text-primary shrink-0">mail</span><span>formation.bizerte@steg.com.tn</span></li><li class="flex items-center gap-2"><span class="material-symbols-outlined text-base text-primary shrink-0">schedule</span><span>Lun - Ven : 07h30 - 15h30</span></li></ul></div></div><div class="mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-body-sm text-body-sm text-on-surface-variant"><p>© 2025 Société Tunisienne de l'Électricité et du Gaz (STEG) - République Tunisienne. Tous droits réservés.</p><div class="flex items-center gap-4"><a class="hover:text-primary transition-colors" href="#">Mentions Légales</a><a class="hover:text-primary transition-colors" href="#">Confidentialité</a><a class="hover:text-primary transition-colors" href="#">Support Technique</a></div></div></div></footer><div class="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3"><a aria-label="Retour en haut" class="h-10 w-10 flex items-center justify-center rounded-xl bg-surface-container-lowest text-on-surface shadow-[0_1px_8px_rgba(0,0,0,0.08)] hover:bg-surface-container-high transition-colors" href="#"><span class="material-symbols-outlined text-xl block">arrow_upward</span></a><button class="flex items-center gap-3 px-4 py-3 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-semibold shadow-lg hover:bg-primary transition-colors" type="button"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-xl block">smart_toy</span><span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-primary-container"></span></div><span>Assistance steg_form</span></button></div></body></html>

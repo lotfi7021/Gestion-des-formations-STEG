@@ -54,14 +54,19 @@ export function SignatureModal({ onSigned }: SignatureModalProps) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" onClick={handleOpen} className="gap-2">
+        <Button variant="outline" onClick={handleOpen} className="gap-2 rounded-xl">
           <Pen className="h-4 w-4" />{" "}
           {savedSig ? "Modifier ma signature" : "Signer électroniquement"}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle>Signature électronique</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+              <Pen className="h-4 w-4" />
+            </span>
+            Signature électronique
+          </DialogTitle>
         </DialogHeader>
         <div className="py-4">
           <p className="mb-4 text-sm text-muted-foreground">

@@ -43,7 +43,7 @@ export async function getMySignatures(): Promise<Signature[]> {
 
 export async function getLatestSignature(): Promise<Signature | null> {
   try {
-    return await api.get<Signature>("/signatures/latest");
+    return (await api.get<Signature | null>("/signatures/latest")) ?? null;
   } catch {
     return null;
   }

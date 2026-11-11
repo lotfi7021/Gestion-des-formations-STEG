@@ -7,15 +7,15 @@ import {
   CheckCircle,
   XCircle,
   Calendar,
-  User,
   Euro,
   AlertTriangle,
+  Clock,
+  Landmark,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/admin-shell";
 import { queryKeys } from "@/lib/api/query-keys";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -75,145 +75,271 @@ function AdminPaiementsPage() {
     },
   });
 
+  const enAttente = inscriptions || [];
+  const confirmees = confirmed || [];
+  const montantEnAttente = enAttente.reduce((sum, ins) => sum + (Number(ins.montant) || 0), 0);
+  const montantEncaisse = confirmees.reduce((sum, ins) => sum + (Number(ins.montant) || 0), 0);
+
   return (
     <AdminShell
-      title="Paiements en attente"
-      subtitle="Gérez les inscriptions en attente de paiement en espèces"
+      title="Trésorerie & paiements"
+      subtitle="Suivez les frais pédagogiques : encaissements au guichet du CFP Bizerte, confirmations et historique des règlements."
     >
       {isLoading ? (
         <div className="flex justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      ) : inscriptions && inscriptions.length > 0 ? (
-        <div className="space-y-4">
-          {inscriptions.map((ins: Inscription) => {
-            const s = ins.session;
-            const u = ins.user;
-            const d = new Date(s.dateDebut);
-            return (
-              <div key={ins.id} className="rounded-xl border border-border bg-card p-6">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="space-y-3 flex-1">
-                    <div className="flex items-center gap-2">
-                      <Wallet className="h-5 w-5 text-amber-500" />
-                      <h3 className="font-display text-lg">{s.formation?.titre || "Formation"}</h3>
-                      <Badge
-                        variant="outline"
-                        className="border-amber-300 text-amber-700 bg-amber-50"
-                      >
-                        En attente
-                      </Badge>
-                    </div>
-                    <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2 lg:grid-cols-3">
-                      <span className="flex items-center gap-1.5">
-                        <User className="h-4 w-4" />
-                        {u.prenom} {u.nom}
-                        <span className="rounded bg-secondary px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                          {u.role}
-                        </span>
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <Calendar className="h-4 w-4" />
-                        {d.toLocaleDateString("fr-FR", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <Euro className="h-4 w-4" />
-                        {ins.montant} DT — Espèces
-                      </span>
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {u.email} · Inscrit le{" "}
-                      {new Date(ins.dateInscription).toLocaleDateString("fr-FR")}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Button
-                      variant="default"
-                      size="sm"
-                      className="gap-1.5"
-                      disabled={confirmMutation.isPending || rejectMutation.isPending}
-                      onClick={() => confirmMutation.mutate(ins.id)}
-                    >
-                      <CheckCircle className="h-4 w-4" />
-                      Paiement reçu
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1.5 text-destructive hover:text-destructive"
-                      disabled={confirmMutation.isPending || rejectMutation.isPending}
-                      onClick={() => setRefuseDialogId(ins.id)}
-                    >
-                      <XCircle className="h-4 w-4" />
-                      Refuser
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-border bg-card p-16 text-center">
-          <Wallet className="mx-auto h-10 w-10 text-muted-foreground" />
-          <p className="mt-4 text-lg font-medium">Aucun paiement en attente</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Toutes les inscriptions ont été traitées.
-          </p>
-        </div>
-      )}
-
-      {confirmed && confirmed.length > 0 && (
-        <div className="mt-10">
-          <h2 className="font-display text-xl mb-4">Historique des paiements</h2>
-          <div className="space-y-3">
-            {confirmed.map((ins: Inscription) => {
-              const s = ins.session;
-              const u = ins.user;
-              const d = new Date(s.dateDebut);
-              return (
-                <div
-                  key={ins.id}
-                  className="rounded-xl border border-border bg-card p-4 opacity-80"
-                >
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                      <CheckCircle className="h-5 w-5 text-blue-600 shrink-0" />
-                      <div>
-                        <p className="font-medium text-sm">{s.formation?.titre || "Formation"}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {u.prenom} {u.nom} · {u.email} · {ins.montant} DT
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {d.toLocaleDateString("fr-FR")}
-                      </span>
-                      {ins.datePaiement && (
-                        <span className="flex items-center gap-1">
-                          <CheckCircle className="h-3.5 w-3.5" />
-                          Payé le {new Date(ins.datePaiement).toLocaleDateString("fr-FR")}
-                        </span>
-                      )}
-                    </div>
+        <div className="space-y-8">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                label: "En attente",
+                value: enAttente.length,
+                hint: "Inscriptions à encaisser",
+                icon: Clock,
+                tint: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+              },
+              {
+                label: "Montant en attente",
+                value: `${montantEnAttente.toLocaleString()} DT`,
+                hint: "Total à recouvrer",
+                icon: Wallet,
+                tint: "bg-primary/10 text-primary",
+              },
+              {
+                label: "Paiements confirmés",
+                value: confirmees.length,
+                hint: "Inscriptions validées",
+                icon: CheckCircle,
+                tint: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+              },
+              {
+                label: "Total encaissé",
+                value: `${montantEncaisse.toLocaleString()} DT`,
+                hint: "Paiements espèces reçus",
+                icon: Landmark,
+                tint: "bg-secondary text-muted-foreground",
+              },
+            ].map((k) => (
+              <div
+                key={k.label}
+                className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {k.label}
+                    </p>
+                    <p className="mt-1.5 font-display text-[30px] font-extrabold leading-none tabular-nums text-foreground">
+                      {k.value}
+                    </p>
                   </div>
+                  <span className={`grid h-10 w-10 place-items-center rounded-xl ${k.tint}`}>
+                    <k.icon className="h-5 w-5" />
+                  </span>
                 </div>
-              );
-            })}
+                <p className="mt-3 text-[11px] text-muted-foreground">{k.hint}</p>
+              </div>
+            ))}
           </div>
+
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
+              <div>
+                <h2 className="font-display text-base font-bold">À encaisser</h2>
+                <p className="text-xs text-muted-foreground">
+                  Inscriptions en attente de paiement en espèces.
+                </p>
+              </div>
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                {enAttente.length} en attente
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[920px] text-sm">
+                <thead className="bg-secondary/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="px-6 py-3 font-semibold">Participant</th>
+                    <th className="px-6 py-3 font-semibold">Formation</th>
+                    <th className="px-6 py-3 font-semibold">Montant</th>
+                    <th className="px-6 py-3 font-semibold">Inscription</th>
+                    <th className="px-6 py-3 text-right font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {enAttente.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-14 text-center">
+                        <Wallet className="mx-auto h-8 w-8 text-muted-foreground/60" />
+                        <p className="mt-3 font-display text-sm font-semibold text-foreground">
+                          Aucun paiement en attente
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Toutes les inscriptions ont été traitées.
+                        </p>
+                      </td>
+                    </tr>
+                  )}
+                  {enAttente.map((ins: Inscription) => {
+                    const s = ins.session;
+                    const u = ins.user;
+                    const d = new Date(s.dateDebut);
+                    return (
+                      <tr
+                        key={ins.id}
+                        className="border-t border-border transition-colors hover:bg-secondary/40"
+                      >
+                        <td className="px-6 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-[10px] font-bold text-white">
+                              {u.prenom?.[0]}
+                              {u.nom?.[0]}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-foreground">
+                                {u.prenom} {u.nom}
+                              </p>
+                              <p className="truncate text-[11px] text-muted-foreground">
+                                {u.email}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-3.5">
+                          <p className="truncate text-xs font-semibold text-foreground">
+                            {s.formation?.titre || "Formation"}
+                          </p>
+                          <p className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                            <Calendar className="h-3 w-3" />
+                            {d.toLocaleDateString("fr-FR", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </p>
+                        </td>
+                        <td className="px-6 py-3.5">
+                          <p className="text-xs font-bold tabular-nums text-foreground">
+                            {Number(ins.montant).toLocaleString()} DT
+                          </p>
+                          <p className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <Euro className="h-3 w-3" /> Espèces
+                          </p>
+                        </td>
+                        <td className="px-6 py-3.5 text-[11px] text-muted-foreground">
+                          {new Date(ins.dateInscription).toLocaleDateString("fr-FR")}
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              size="sm"
+                              className="gap-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+                              disabled={confirmMutation.isPending || rejectMutation.isPending}
+                              onClick={() => confirmMutation.mutate(ins.id)}
+                            >
+                              <CheckCircle className="h-4 w-4" />
+                              Paiement reçu
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="gap-1.5 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              disabled={confirmMutation.isPending || rejectMutation.isPending}
+                              onClick={() => setRefuseDialogId(ins.id)}
+                            >
+                              <XCircle className="h-4 w-4" />
+                              Refuser
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {confirmees.length > 0 && (
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
+                <div>
+                  <h2 className="font-display text-base font-bold">Historique des paiements</h2>
+                  <p className="text-xs text-muted-foreground">
+                    Inscriptions validées et encaissements espèces.
+                  </p>
+                </div>
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  {confirmees.length} confirmé{confirmees.length > 1 ? "s" : ""}
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[820px] text-sm">
+                  <thead className="bg-secondary/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <tr>
+                      <th className="px-6 py-3 font-semibold">Participant</th>
+                      <th className="px-6 py-3 font-semibold">Formation</th>
+                      <th className="px-6 py-3 font-semibold">Montant</th>
+                      <th className="px-6 py-3 font-semibold">Payé le</th>
+                      <th className="px-6 py-3 font-semibold">Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {confirmees.map((ins: Inscription) => {
+                      const s = ins.session;
+                      const u = ins.user;
+                      return (
+                        <tr
+                          key={ins.id}
+                          className="border-t border-border transition-colors hover:bg-secondary/40"
+                        >
+                          <td className="px-6 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                <CheckCircle className="h-4 w-4" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold text-foreground">
+                                  {u.prenom} {u.nom}
+                                </p>
+                                <p className="truncate text-[11px] text-muted-foreground">
+                                  {u.email}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-3.5 text-xs text-foreground">
+                            {s.formation?.titre || "Formation"}
+                          </td>
+                          <td className="px-6 py-3.5 text-xs font-bold tabular-nums text-foreground">
+                            {Number(ins.montant).toLocaleString()} DT
+                          </td>
+                          <td className="px-6 py-3.5 text-[11px] text-muted-foreground">
+                            {ins.datePaiement
+                              ? new Date(ins.datePaiement).toLocaleDateString("fr-FR")
+                              : "—"}
+                          </td>
+                          <td className="px-6 py-3.5">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Payé
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
       <Dialog open={refuseDialogId !== null} onOpenChange={() => setRefuseDialogId(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive">
+            <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold text-destructive">
               <AlertTriangle className="h-5 w-5" />
               Refuser l'inscription
             </DialogTitle>

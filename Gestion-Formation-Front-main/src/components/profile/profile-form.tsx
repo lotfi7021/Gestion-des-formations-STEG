@@ -51,15 +51,22 @@ export function ProfileForm({ user, roleLabel, onUpdated }: ProfileFormProps) {
   const onSubmit = form.handleSubmit((values) => mutation.mutate(values));
 
   return (
-    <section className="rounded-xl border border-border bg-card p-6">
-      <div className="flex items-center gap-2">
-        <UserIcon className="h-5 w-5 text-primary" />
-        <h2 className="font-display text-2xl">Informations du compte</h2>
+    <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-primary">
+          <UserIcon className="h-4 w-4" />
+        </span>
+        <div>
+          <h2 className="font-display text-lg font-bold">Informations du compte</h2>
+          <p className="text-xs text-muted-foreground">
+            Mettez à jour vos informations personnelles.
+          </p>
+        </div>
       </div>
 
       <Form {...form}>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <FormField
               control={form.control}
               name="nom"
@@ -116,22 +123,30 @@ export function ProfileForm({ user, roleLabel, onUpdated }: ProfileFormProps) {
             )}
           />
 
-          <div>
-            <FormLabel>Email</FormLabel>
-            <Input value={user.email} disabled className="mt-2 opacity-60" />
-            <p className="mt-1 text-xs text-muted-foreground">L'email ne peut pas être modifié</p>
-          </div>
-          <div>
-            <FormLabel>Rôle</FormLabel>
-            <Input value={roleLabel} disabled className="mt-2 opacity-60" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <span className="text-xs font-semibold text-foreground">Email</span>
+              <Input value={user.email} disabled className="mt-2 opacity-60" />
+              <p className="mt-1 text-xs text-muted-foreground">L'email ne peut pas être modifié</p>
+            </div>
+            <div>
+              <span className="text-xs font-semibold text-foreground">Rôle</span>
+              <Input value={roleLabel} disabled className="mt-2 opacity-60" />
+            </div>
           </div>
 
           {form.formState.errors.root && (
-            <p className="text-sm text-destructive">{form.formState.errors.root.message}</p>
+            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {form.formState.errors.root.message}
+            </p>
           )}
-          {mutation.isSuccess && <p className="text-sm text-primary">Profil mis à jour</p>}
+          {mutation.isSuccess && (
+            <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+              Profil mis à jour
+            </p>
+          )}
 
-          <Button type="submit" disabled={mutation.isPending}>
+          <Button type="submit" variant="brand" disabled={mutation.isPending}>
             {mutation.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
