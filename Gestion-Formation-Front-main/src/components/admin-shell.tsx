@@ -14,6 +14,7 @@ import {
   Wallet,
   BarChart3,
   Zap,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "../contexts/auth-context";
@@ -36,6 +37,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { to: "/admin/formations", label: "Formations", icon: BookOpen },
       { to: "/admin/sessions", label: "Sessions", icon: CalendarDays },
+      { to: "/admin/planning-copilot", label: "Copilote IA", icon: Sparkles },
       { to: "/admin/formateurs", label: "Formateurs", icon: GraduationCap },
       { to: "/admin/participants", label: "Participants", icon: Users },
     ],

@@ -87,6 +87,28 @@ export const sessionSchema = z
     path: ["dateFin"],
   });
 
+export const planningCopilotSchema = z
+  .object({
+    formationId: z.string().min(1, "Formation requise"),
+    periodeDebut: z.string().min(1, "Date de début requise"),
+    periodeFin: z.string().min(1, "Date de fin requise"),
+    nbJoursSouhaite: z.union([z.string(), z.number()]).optional(),
+  })
+  .refine(
+    (d) => !d.periodeDebut || !d.periodeFin || new Date(d.periodeFin) > new Date(d.periodeDebut),
+    {
+      message: "La date de fin doit être après la date de début",
+      path: ["periodeFin"],
+    },
+  )
+  .refine(
+    (d) =>
+      d.nbJoursSouhaite === undefined ||
+      d.nbJoursSouhaite === "" ||
+      (Number(d.nbJoursSouhaite) >= 1 && Number(d.nbJoursSouhaite) <= 30),
+    { message: "Entre 1 et 30 jours", path: ["nbJoursSouhaite"] },
+  );
+
 export const profileSchema = z.object({
   username: z
     .string()
@@ -118,5 +140,6 @@ export type FormationData = z.infer<typeof formationSchema>;
 export type EmployeData = z.infer<typeof employeSchema>;
 export type FormateurData = z.infer<typeof formateurSchema>;
 export type SessionData = z.infer<typeof sessionSchema>;
+export type PlanningCopilotData = z.infer<typeof planningCopilotSchema>;
 export type ProfileData = z.infer<typeof profileSchema>;
 export type ChangePasswordData = z.infer<typeof changePasswordSchema>;

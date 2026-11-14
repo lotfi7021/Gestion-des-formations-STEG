@@ -6,9 +6,10 @@ import { Session } from '../../entities/session.entity';
 import { EvaluationController } from './evaluation.controller';
 import { EvaluationService } from './evaluation.service';
 import { AuthModule } from '../auth/auth.module';
+import { PlanningCopilotModule } from '../planning-copilot/planning-copilot.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Evaluation, User, Session]), AuthModule],
+  imports: [TypeOrmModule.forFeature([Evaluation, User, Session]), AuthModule, PlanningCopilotModule],
   controllers: [EvaluationController],
   providers: [EvaluationService],
   exports: [EvaluationService],

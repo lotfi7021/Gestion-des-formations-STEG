@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Plus,
   Loader2,
@@ -373,196 +373,209 @@ function AdminSessions() {
       title="Gestion des sessions de formation"
       subtitle="Planifiez les sessions, assignez les formateurs et les participants, et pilotez le déroulement de chaque formation."
       actions={
-        <Dialog
-          open={open}
-          onOpenChange={(v) => {
-            setOpen(v);
-            if (!v) {
-              setEditingId(null);
-              form.reset(emptyForm);
-            }
-          }}
-        >
-          <DialogTrigger asChild>
-            <Button size="sm" variant="brand" onClick={openCreate}>
-              <Plus className="h-4 w-4" /> Planifier une session
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="font-display text-lg font-bold">
-                {editingId ? "Modifier la session" : "Nouvelle session"}
-              </DialogTitle>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(() => saveMutation.mutate())} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="formationId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Formation</FormLabel>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner une formation" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {formations?.map((f: Formation) => (
-                            <SelectItem key={f.id} value={f.id}>
-                              {f.titre}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-3">
+        <>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/admin/planning-copilot">
+              <Sparkles className="h-4 w-4" /> Proposer avec l'IA
+            </Link>
+          </Button>
+          <Dialog
+            open={open}
+            onOpenChange={(v) => {
+              setOpen(v);
+              if (!v) {
+                setEditingId(null);
+                form.reset(emptyForm);
+              }
+            }}
+          >
+            <DialogTrigger asChild>
+              <Button size="sm" variant="brand" onClick={openCreate}>
+                <Plus className="h-4 w-4" /> Planifier une session
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="font-display text-lg font-bold">
+                  {editingId ? "Modifier la session" : "Nouvelle session"}
+                </DialogTitle>
+              </DialogHeader>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(() => saveMutation.mutate())}
+                  className="space-y-4"
+                >
                   <FormField
                     control={form.control}
-                    name="dateDebut"
+                    name="formationId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Date début</FormLabel>
-                        <FormControl>
-                          <Input type="datetime-local" {...field} />
-                        </FormControl>
+                        <FormLabel>Formation</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Sélectionner une formation" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {formations?.map((f: Formation) => (
+                              <SelectItem key={f.id} value={f.id}>
+                                {f.titre}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="dateFin"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Date fin</FormLabel>
-                        <FormControl>
-                          <Input type="datetime-local" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <FormField
-                  control={form.control}
-                  name="lieu"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Lieu</FormLabel>
-                      <FormControl>
-                        <Input placeholder="ex : Paris 11e — Salle 3B" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="capaciteMax"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Capacité max</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          min="1"
-                          placeholder="Nombre de places (laisser vide = illimité)"
-                          value={field.value ?? ""}
-                          onChange={(e) => field.onChange(e.target.value)}
-                          onBlur={field.onBlur}
-                          name={field.name}
-                          ref={field.ref}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div>
-                  <Label>Participants</Label>
-                  <div className="relative mb-1">
-                    <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                    <input
-                      placeholder="Rechercher par nom ou identifiant…"
-                      value={participantSearch}
-                      onChange={(e) => setParticipantSearch(e.target.value)}
-                      className="w-full rounded-xl border border-border bg-card py-2 pl-8 pr-2 text-sm text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus:border-sky focus:ring-[3px] focus:ring-sky/25"
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={form.control}
+                      name="dateDebut"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Date début</FormLabel>
+                          <FormControl>
+                            <Input type="datetime-local" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="dateFin"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Date fin</FormLabel>
+                          <FormControl>
+                            <Input type="datetime-local" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
                   </div>
-                  <div className="max-h-40 space-y-1 overflow-y-auto rounded-xl border border-border bg-secondary/30 p-2">
-                    {(participants || [])
-                      .filter(
-                        (p: PersonneInscriptible) =>
-                          !participantSearch ||
-                          `${p.nom} ${p.prenom} ${p.identifiant || ""}`
-                            .toLowerCase()
-                            .includes(participantSearch.toLowerCase()),
-                      )
-                      .map((p: PersonneInscriptible) => (
+                  <FormField
+                    control={form.control}
+                    name="lieu"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Lieu</FormLabel>
+                        <FormControl>
+                          <Input placeholder="ex : Paris 11e — Salle 3B" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="capaciteMax"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Capacité max</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="1"
+                            placeholder="Nombre de places (laisser vide = illimité)"
+                            value={field.value ?? ""}
+                            onChange={(e) => field.onChange(e.target.value)}
+                            onBlur={field.onBlur}
+                            name={field.name}
+                            ref={field.ref}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div>
+                    <Label>Participants</Label>
+                    <div className="relative mb-1">
+                      <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                      <input
+                        placeholder="Rechercher par nom ou identifiant…"
+                        value={participantSearch}
+                        onChange={(e) => setParticipantSearch(e.target.value)}
+                        className="w-full rounded-xl border border-border bg-card py-2 pl-8 pr-2 text-sm text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus:border-sky focus:ring-[3px] focus:ring-sky/25"
+                      />
+                    </div>
+                    <div className="max-h-40 space-y-1 overflow-y-auto rounded-xl border border-border bg-secondary/30 p-2">
+                      {(participants || [])
+                        .filter(
+                          (p: PersonneInscriptible) =>
+                            !participantSearch ||
+                            `${p.nom} ${p.prenom} ${p.identifiant || ""}`
+                              .toLowerCase()
+                              .includes(participantSearch.toLowerCase()),
+                        )
+                        .map((p: PersonneInscriptible) => (
+                          <label
+                            key={p.id}
+                            className="flex items-center gap-2 text-sm cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={participantIds.includes(p.id)}
+                              onChange={() => toggleParticipant(p.id)}
+                              className="rounded"
+                            />
+                            {p.identifiant && (
+                              <span className="font-mono text-xs text-muted-foreground">
+                                {p.identifiant}
+                              </span>
+                            )}
+                            <span>
+                              {p.prenom} {p.nom}
+                            </span>
+                          </label>
+                        ))}
+                      {(!participants || participants.length === 0) && (
+                        <p className="text-xs text-muted-foreground py-2 text-center">
+                          Aucun participant disponible
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <Label>Formateurs</Label>
+                    <div className="max-h-32 space-y-1 overflow-y-auto rounded-xl border border-border bg-secondary/30 p-2">
+                      {formateurs?.map((f: Formateur) => (
                         <label
-                          key={p.id}
+                          key={f.id}
                           className="flex items-center gap-2 text-sm cursor-pointer"
                         >
                           <input
                             type="checkbox"
-                            checked={participantIds.includes(p.id)}
-                            onChange={() => toggleParticipant(p.id)}
+                            checked={formateurIds.includes(f.id)}
+                            onChange={() => toggleFormateur(f.id)}
                             className="rounded"
                           />
-                          {p.identifiant && (
-                            <span className="font-mono text-xs text-muted-foreground">
-                              {p.identifiant}
-                            </span>
-                          )}
-                          <span>
-                            {p.prenom} {p.nom}
-                          </span>
+                          {f.prenom} {f.nom}
                         </label>
                       ))}
-                    {(!participants || participants.length === 0) && (
-                      <p className="text-xs text-muted-foreground py-2 text-center">
-                        Aucun participant disponible
-                      </p>
-                    )}
+                      {(!formateurs || formateurs.length === 0) && (
+                        <p className="text-xs text-muted-foreground">Aucun formateur disponible</p>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <Label>Formateurs</Label>
-                  <div className="max-h-32 space-y-1 overflow-y-auto rounded-xl border border-border bg-secondary/30 p-2">
-                    {formateurs?.map((f: Formateur) => (
-                      <label key={f.id} className="flex items-center gap-2 text-sm cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={formateurIds.includes(f.id)}
-                          onChange={() => toggleFormateur(f.id)}
-                          className="rounded"
-                        />
-                        {f.prenom} {f.nom}
-                      </label>
-                    ))}
-                    {(!formateurs || formateurs.length === 0) && (
-                      <p className="text-xs text-muted-foreground">Aucun formateur disponible</p>
-                    )}
-                  </div>
-                </div>
-                <Button
-                  type="submit"
-                  variant="brand"
-                  className="w-full"
-                  disabled={saveMutation.isPending}
-                >
-                  {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  {editingId ? "Enregistrer les modifications" : "Créer la session"}
-                </Button>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
+                  <Button
+                    type="submit"
+                    variant="brand"
+                    className="w-full"
+                    disabled={saveMutation.isPending}
+                  >
+                    {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                    {editingId ? "Enregistrer les modifications" : "Créer la session"}
+                  </Button>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+        </>
       }
     >
       {isLoading ? (

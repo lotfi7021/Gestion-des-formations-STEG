@@ -90,8 +90,10 @@ async function tryRefreshToken(): Promise<boolean> {
 async function authenticatedFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   let accessToken = getAccessToken();
   const refreshToken = getRefreshToken();
+  let refreshAttempted = false;
 
   if (!accessToken && refreshToken) {
+    refreshAttempted = true;
     if (!isRefreshing) {
       isRefreshing = true;
       refreshPromise = tryRefreshToken().finally(() => {
@@ -101,6 +103,10 @@ async function authenticatedFetch<T>(path: string, options: RequestInit = {}): P
     }
     const refreshed = await refreshPromise;
     if (refreshed) accessToken = getAccessToken();
+  }
+
+  if (!accessToken && refreshAttempted) {
+    throw new ApiError("Votre session a expiré. Veuillez vous reconnecter.", 401);
   }
 
   const headers: Record<string, string> = {

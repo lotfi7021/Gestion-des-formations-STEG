@@ -16,11 +16,11 @@ import {
   CalendarDays,
   BadgeCheck,
   Search,
+  MoreVertical,
 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { StarRating } from "@/components/star-rating";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/admin-shell";
@@ -55,6 +55,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -517,40 +524,21 @@ function AdminFormateurs() {
                 </p>
               </div>
             )}
-            {filtered?.map((t: Formateur) => (
-              <div
-                key={t.id}
-                className="group overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"
-              >
-                <div className="relative h-20 bg-primary">
-                  <div className="paper-grain absolute inset-0 opacity-10" aria-hidden />
-                  <div className="absolute right-3 top-3 flex gap-1">
-                    <button
-                      onClick={() => setDetailFormateur(t)}
-                      className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-white backdrop-blur transition-colors hover:bg-white/25"
-                      title="Voir le profil"
-                    >
-                      <Eye className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => openEdit(t)}
-                      className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-white backdrop-blur transition-colors hover:bg-white/25"
-                      title="Modifier"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => setDeleteId(t.id)}
-                      className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-white backdrop-blur transition-colors hover:bg-destructive/80"
-                      title="Supprimer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="relative px-5 pb-5">
-                  <div className="-mt-8 flex items-end gap-3">
-                    <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-card bg-primary font-display text-lg font-bold text-white shadow-[var(--shadow-soft)]">
+            {filtered?.map((t: Formateur) => {
+              const sessions = t.sessionsAsFormateur?.length || 0;
+              const note = Number(t.noteGlobale) || 0;
+              const specialites = (t.specialites || "")
+                .split(/[,;/]/)
+                .map((s) => s.trim())
+                .filter(Boolean);
+
+              return (
+                <article
+                  key={t.id}
+                  className="group flex flex-col rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[var(--shadow-lift)]"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-primary/70 font-display text-lg font-bold uppercase text-primary-foreground shadow-sm ring-1 ring-primary/10">
                       {t.avatarUrl ? (
                         <img
                           src={`${API_URL}${t.avatarUrl}`}
@@ -564,49 +552,109 @@ function AdminFormateurs() {
                         </>
                       )}
                     </div>
-                    <div className="min-w-0 pb-1">
-                      <h3 className="truncate font-display text-base font-bold transition-colors group-hover:text-primary">
+                    <div className="min-w-0 flex-1 pt-0.5">
+                      <h3
+                        className="truncate font-display text-base font-bold capitalize leading-tight transition-colors group-hover:text-primary"
+                        title={`${t.prenom} ${t.nom}`}
+                      >
                         {t.prenom} {t.nom}
                       </h3>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {t.specialites || "—"}
-                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                        {note > 0 ? (
+                          <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                            <Star className="h-3.5 w-3.5 fill-ochre text-ochre" />
+                            {note.toFixed(1)}
+                            <span className="font-normal text-muted-foreground">/ 5</span>
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">Pas encore noté</span>
+                        )}
+                        <span className="h-3 w-px bg-border" aria-hidden />
+                        <span className="text-muted-foreground">
+                          {sessions} session{sessions > 1 ? "s" : ""}
+                        </span>
+                      </div>
                     </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-[state=open]:bg-secondary data-[state=open]:text-foreground"
+                          aria-label={`Actions pour ${t.prenom} ${t.nom}`}
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuItem onClick={() => setDetailFormateur(t)}>
+                          <Eye /> Voir le profil
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(t)}>
+                          <Pencil /> Modifier
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => setDeleteId(t.id)}
+                          className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                        >
+                          <Trash2 /> Supprimer
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <StarRating value={t.noteGlobale} className="h-3 w-3" />
-                    <span className="text-xs font-semibold text-foreground">
-                      {t.noteGlobale || "—"}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      · {t.sessionsAsFormateur?.length || 0} session
-                      {(t.sessionsAsFormateur?.length || 0) > 1 ? "s" : ""}
-                    </span>
+
+                  <div className="mt-4 flex min-h-6 min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
+                    {specialites.slice(0, 2).map((specialite) => (
+                      <span
+                        key={specialite}
+                        className="min-w-0 truncate rounded-md border border-border/70 bg-secondary/50 px-2 py-1 text-[11px] font-medium text-secondary-foreground"
+                        title={specialite}
+                      >
+                        {specialite}
+                      </span>
+                    ))}
+                    {specialites.length > 2 && (
+                      <span
+                        className="shrink-0 rounded-md bg-secondary/50 px-2 py-1 text-[11px] font-semibold text-muted-foreground"
+                        title={specialites.slice(2).join(", ")}
+                      >
+                        +{specialites.length - 2}
+                      </span>
+                    )}
+                    {specialites.length === 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        Spécialités non renseignées
+                      </span>
+                    )}
                   </div>
-                  <div className="mt-4 space-y-1.5 rounded-xl bg-secondary/40 p-3">
-                    <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
-                      <Mail className="h-3.5 w-3.5 shrink-0" /> {t.email}
+
+                  <div className="mb-4 mt-4 space-y-2 rounded-xl bg-secondary/30 px-3 py-2.5">
+                    <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Mail className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{t.email}</span>
                     </p>
                     {t.telephone && (
-                      <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
-                        <Phone className="h-3.5 w-3.5 shrink-0" /> {t.telephone}
+                      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Phone className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{t.telephone}</span>
                       </p>
                     )}
                   </div>
-                  <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-inset ring-emerald-600/10 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-400/10">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Disponible
                     </span>
                     <a
                       href={`mailto:${t.email}`}
-                      className="ml-auto inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-secondary"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-foreground shadow-sm transition-colors hover:border-primary/30 hover:bg-secondary"
                     >
-                      <Mail className="h-3 w-3" /> Contacter
+                      <Mail className="h-3.5 w-3.5" /> Contacter
                     </a>
                   </div>
-                </div>
-              </div>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </>
       )}

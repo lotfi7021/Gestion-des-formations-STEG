@@ -27,6 +27,7 @@ import { Route as FormateurCalendrierRouteImport } from './routes/formateur.cale
 import { Route as EvaluationSessionIdRouteImport } from './routes/evaluation.$sessionId'
 import { Route as CheckInTokenRouteImport } from './routes/check-in.$token'
 import { Route as AdminSessionsRouteImport } from './routes/admin.sessions'
+import { Route as AdminPlanningCopilotRouteImport } from './routes/admin.planning-copilot'
 import { Route as AdminParticipantsRouteImport } from './routes/admin.participants'
 import { Route as AdminParametresRouteImport } from './routes/admin.parametres'
 import { Route as AdminPaiementsRouteImport } from './routes/admin.paiements'
@@ -127,6 +128,11 @@ const AdminSessionsRoute = AdminSessionsRouteImport.update({
   path: '/sessions',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPlanningCopilotRoute = AdminPlanningCopilotRouteImport.update({
+  id: '/planning-copilot',
+  path: '/planning-copilot',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminParticipantsRoute = AdminParticipantsRouteImport.update({
   id: '/participants',
   path: '/participants',
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/admin/paiements': typeof AdminPaiementsRoute
   '/admin/parametres': typeof AdminParametresRoute
   '/admin/participants': typeof AdminParticipantsRoute
+  '/admin/planning-copilot': typeof AdminPlanningCopilotRoute
   '/admin/sessions': typeof AdminSessionsRoute
   '/check-in/$token': typeof CheckInTokenRoute
   '/evaluation/$sessionId': typeof EvaluationSessionIdRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/admin/paiements': typeof AdminPaiementsRoute
   '/admin/parametres': typeof AdminParametresRoute
   '/admin/participants': typeof AdminParticipantsRoute
+  '/admin/planning-copilot': typeof AdminPlanningCopilotRoute
   '/admin/sessions': typeof AdminSessionsRoute
   '/check-in/$token': typeof CheckInTokenRoute
   '/evaluation/$sessionId': typeof EvaluationSessionIdRoute
@@ -251,6 +259,7 @@ export interface FileRoutesById {
   '/admin/paiements': typeof AdminPaiementsRoute
   '/admin/parametres': typeof AdminParametresRoute
   '/admin/participants': typeof AdminParticipantsRoute
+  '/admin/planning-copilot': typeof AdminPlanningCopilotRoute
   '/admin/sessions': typeof AdminSessionsRoute
   '/check-in/$token': typeof CheckInTokenRoute
   '/evaluation/$sessionId': typeof EvaluationSessionIdRoute
@@ -282,6 +291,7 @@ export interface FileRouteTypes {
     | '/admin/paiements'
     | '/admin/parametres'
     | '/admin/participants'
+    | '/admin/planning-copilot'
     | '/admin/sessions'
     | '/check-in/$token'
     | '/evaluation/$sessionId'
@@ -310,6 +320,7 @@ export interface FileRouteTypes {
     | '/admin/paiements'
     | '/admin/parametres'
     | '/admin/participants'
+    | '/admin/planning-copilot'
     | '/admin/sessions'
     | '/check-in/$token'
     | '/evaluation/$sessionId'
@@ -339,6 +350,7 @@ export interface FileRouteTypes {
     | '/admin/paiements'
     | '/admin/parametres'
     | '/admin/participants'
+    | '/admin/planning-copilot'
     | '/admin/sessions'
     | '/check-in/$token'
     | '/evaluation/$sessionId'
@@ -496,6 +508,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSessionsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/planning-copilot': {
+      id: '/admin/planning-copilot'
+      path: '/planning-copilot'
+      fullPath: '/admin/planning-copilot'
+      preLoaderRoute: typeof AdminPlanningCopilotRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/participants': {
       id: '/admin/participants'
       path: '/participants'
@@ -572,6 +591,7 @@ interface AdminRouteChildren {
   AdminPaiementsRoute: typeof AdminPaiementsRoute
   AdminParametresRoute: typeof AdminParametresRoute
   AdminParticipantsRoute: typeof AdminParticipantsRoute
+  AdminPlanningCopilotRoute: typeof AdminPlanningCopilotRoute
   AdminSessionsRoute: typeof AdminSessionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -586,6 +606,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPaiementsRoute: AdminPaiementsRoute,
   AdminParametresRoute: AdminParametresRoute,
   AdminParticipantsRoute: AdminParticipantsRoute,
+  AdminPlanningCopilotRoute: AdminPlanningCopilotRoute,
   AdminSessionsRoute: AdminSessionsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
