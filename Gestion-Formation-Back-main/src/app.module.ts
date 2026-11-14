@@ -7,6 +7,10 @@ import { typeOrmConfig } from './config/typeorm.config';
 import { User } from './entities/user.entity';
 import { Entreprise } from './entities/entreprise.entity';
 import { Formation } from './entities/formation.entity';
+import { Session } from './entities/session.entity';
+import { Inscription } from './entities/inscription.entity';
+import { Presence } from './entities/presence.entity';
+import { Evaluation } from './entities/evaluation.entity';
 import { SeedService } from './seed/seed.service';
 import { FormationModule } from './modules/formation/formation.module';
 import { SessionModule } from './modules/session/session.module';
@@ -25,12 +29,13 @@ import { ChatbotModule } from './modules/chatbot/chatbot.module';
 import { SignatureModule } from './modules/signature/signature.module';
 import { AiModule } from './modules/ai/ai.module';
 import { CheckinModule } from './modules/checkin/checkin.module';
+import { PlanningCopilotModule } from './modules/planning-copilot/planning-copilot.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot(typeOrmConfig),
-    TypeOrmModule.forFeature([User, Entreprise, Formation]),
+    TypeOrmModule.forFeature([User, Entreprise, Formation, Session, Inscription, Presence, Evaluation]),
     FormationModule,
     SessionModule,
     UserModule,
@@ -48,6 +53,7 @@ import { CheckinModule } from './modules/checkin/checkin.module';
     SignatureModule,
     AiModule,
     CheckinModule,
+    PlanningCopilotModule,
   ],
   controllers: [AppController],
   providers: [AppService, SeedService],

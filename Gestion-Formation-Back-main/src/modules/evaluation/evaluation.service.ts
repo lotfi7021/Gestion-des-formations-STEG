@@ -6,6 +6,7 @@ import { User } from '../../entities/user.entity';
 import { Session } from '../../entities/session.entity';
 import { CreateEvaluationDto } from './dto/create-evaluation.dto';
 import { UpdateEvaluationDto } from './dto/update-evaluation.dto';
+import { EvaluationIndexerService } from '../planning-copilot/indexing/evaluation-indexer.service';
 
 @Injectable()
 export class EvaluationService {
@@ -16,6 +17,7 @@ export class EvaluationService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Session)
     private readonly sessionRepository: Repository<Session>,
+    private readonly indexer: EvaluationIndexerService,
   ) {}
 
   async create(dto: CreateEvaluationDto): Promise<Evaluation> {
@@ -40,7 +42,9 @@ export class EvaluationService {
       session,
       participant,
     });
-    return this.evaluationRepository.save(evaluation);
+    const saved = await this.evaluationRepository.save(evaluation);
+    void this.indexer.indexEvaluation(saved.id);
+    return saved;
   }
 
   async findAll(formationId?: string, formateurId?: string, sessionId?: string, participantId?: string): Promise<Evaluation[]> {
@@ -67,11 +71,14 @@ export class EvaluationService {
   async update(id: string, dto: UpdateEvaluationDto): Promise<Evaluation> {
     const evaluation = await this.findOne(id);
     Object.assign(evaluation, dto);
-    return this.evaluationRepository.save(evaluation);
+    const saved = await this.evaluationRepository.save(evaluation);
+    void this.indexer.indexEvaluation(saved.id);
+    return saved;
   }
 
   async remove(id: string): Promise<void> {
     const result = await this.evaluationRepository.delete(id);
     if (result.affected === 0) throw new NotFoundException(`Evaluation #${id} introuvable`);
+    void this.indexer.deleteEvaluation(id);
   }
 }
