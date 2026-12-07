@@ -148,7 +148,9 @@ export class RagService {
     mimetype?: string;
   }): Promise<RagChunk[]> {
     const isPdf = doc.mimetype?.includes('pdf') || doc.filename?.endsWith('.pdf');
-    if (!isPdf) return [];
+    const isDocx =
+      doc.mimetype?.includes('wordprocessingml') || doc.filename?.endsWith('.docx');
+    if (!isPdf && !isDocx) return [];
 
     const filePath = join(__dirname, '..', '..', '..', '..', 'uploads', 'session-docs', doc.filename);
     if (!fs.existsSync(filePath)) return [];
@@ -170,9 +172,11 @@ export class RagService {
     // Extraction + chunking + embeddings
     let pages: { text: string; page: number }[];
     try {
-      pages = await this.extractPdfPages(filePath);
+      pages = isPdf
+        ? await this.extractPdfPages(filePath)
+        : await this.extractDocxPages(filePath);
     } catch (err: any) {
-      this.logger.warn(`Impossible de lire le PDF ${doc.filename}: ${err.message}`);
+      this.logger.warn(`Impossible de lire le document ${doc.filename}: ${err.message}`);
       return [];
     }
 
@@ -236,6 +240,21 @@ export class RagService {
       if (slice) pages.push({ text: slice, page: i + 1 });
     }
     return pages;
+  }
+
+  /** Extraction du texte d'un .docx via mammoth (pas de pagination fiable → page 1). */
+  private async extractDocxPages(
+    filePath: string,
+  ): Promise<{ text: string; page: number }[]> {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mammoth: {
+      extractRawText: (opts: { path: string }) => Promise<{ value: string }>;
+    } = require('mammoth');
+
+    const result = await mammoth.extractRawText({ path: filePath });
+    const text = result.value?.trim();
+    if (!text) return [];
+    return [{ text, page: 1 }];
   }
 
   /** Découpe un texte en chunks ~CHUNK_SIZE avec chevauchement. */

@@ -32,7 +32,7 @@ export function ChatBot() {
         },
       ]);
     }
-  }, [user?.id, user?.role, isAuthenticated]);
+  }, [user, isAuthenticated]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -170,7 +170,7 @@ export function ChatBot() {
 function getRoleMessage(role?: string): string {
   switch (role) {
     case "admin":
-      return "Je peux vous aider avec tout : formations, sessions, inscriptions, paiements, participants, formateurs. Que voulez-vous savoir ?";
+      return "Je peux tout faire : consulter et gérer formations, sessions, inscriptions, paiements, participants et formateurs, y compris créer ou supprimer. Ex. : « supprimer toutes les sessions » ou « ajouter une formation ». Que souhaitez-vous ?";
     case "formateur":
       return "Je peux vous renseigner sur vos sessions et formations. Posez-moi une question !";
     case "participant":

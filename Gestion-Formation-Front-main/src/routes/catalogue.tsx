@@ -156,11 +156,6 @@ function CataloguePage() {
                 ? "Chargement du catalogue…"
                 : `${filtered.length} formation${filtered.length > 1 ? "s" : ""} à explorer`}
             </h1>
-            <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
-              Renforcez les aptitudes des agents d'exploitation, techniciens réseaux et encadrants
-              opérationnels. Cursus certifiants agréés par le Ministère de la Formation
-              Professionnelle et de l'Emploi (CNFCPP), dispensés au Centre de Bizerte.
-            </p>
           </div>
           <div className="flex shrink-0 overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-soft)]">
             <div className="border-r border-border px-6 py-3">
@@ -456,57 +451,6 @@ function CataloguePage() {
               >
                 <Building2 className="h-4 w-4" /> Demander un devis / convention
               </Link>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
-              <div className="flex items-start gap-2.5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-                  <Star className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="font-display text-sm font-bold text-foreground">
-                    Agrément National
-                  </h3>
-                  <p className="text-[10px] text-muted-foreground">
-                    Ministère de l'Emploi · CNFCPP
-                  </p>
-                </div>
-              </div>
-              <p className="mt-3 text-[12px] leading-relaxed text-muted-foreground">
-                Toutes les formations techniques et réglementaires dispensées par le Centre de
-                Bizerte sont éligibles aux mécanismes de récupération de la Taxe de Formation
-                Professionnelle (TFP) et des droits de tirage direct.
-              </p>
-              <div className="mt-4 flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-                <span>Sessions 2025 programmées</span>
-                <span className="font-semibold text-primary">82% réservées</span>
-              </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                <div className="h-full w-[82%] rounded-full bg-primary" />
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-amber-200/70 bg-amber-50/70 p-5 dark:border-amber-800/50 dark:bg-amber-950/30">
-              <div className="flex items-start gap-2.5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">
-                  <CalendarDays className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="font-display text-sm font-bold text-amber-900 dark:text-amber-200">
-                    Besoin d'un recyclage urgent ?
-                  </h3>
-                  <p className="mt-1 text-[12px] leading-relaxed text-amber-900/80 dark:text-amber-300/80">
-                    Pour les habilitations dont l'échéance est inférieure à 30 jours, accédez à la
-                    procédure d'inscription prioritaire inter-directions.
-                  </p>
-                  <Link
-                    to="/contact"
-                    className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-800 hover:underline dark:text-amber-300"
-                  >
-                    Signaler une urgence habilitation <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              </div>
             </div>
           </aside>
         </div>

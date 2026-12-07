@@ -116,8 +116,10 @@ export class CandidatesService {
     const rooms = this.knownRooms(sessions);
     const slots: CandidateSlot[] = [];
 
-    for (let start = 0; start + duration <= days.length && slots.length < MAX_CRENEAUX; start += duration) {
+    for (let start = 0; start + duration <= days.length && slots.length < MAX_CRENEAUX; start += 1) {
       const block = days.slice(start, start + duration);
+      const last = slots[slots.length - 1];
+      if (last && block[0].getTime() <= new Date(last.dateFin).getTime()) continue;
       const salle = rooms.find((room) => !this.roomBusy(room, block, sessions));
       if (!salle) continue;
       slots.push({
@@ -230,4 +232,24 @@ function isoDate(date: Date): string {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.trunc(value)));
+}
+
+export function countWorkingDays(debut: Date, fin: Date): number {
+  return workingDays(debut, fin).length;
+}
+
+export function earliestEndDate(debut: Date, duration: number): Date | null {
+  const horizon = new Date(debut.getTime());
+  horizon.setUTCDate(horizon.getUTCDate() + MAX_PERIOD_DAYS);
+  const days = workingDays(debut, horizon);
+  return days.length >= duration ? days[duration - 1] : null;
+}
+
+export function formatFrDate(date: Date): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 }

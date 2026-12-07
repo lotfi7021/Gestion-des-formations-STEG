@@ -137,6 +137,31 @@ describe('PlanningCopilotService', () => {
     expect(rag.propose).not.toHaveBeenCalled();
   });
 
+  it('explique le déficit de jours ouvrés quand la période est trop courte', async () => {
+    const { service, candidates, rag } = buildService();
+    candidates.findCandidates.mockResolvedValue({
+      formateurs: candidats.formateurs,
+      creneaux: [],
+      capaciteMax: 20,
+    });
+
+    await expect(service.propose({ ...dto, nbJoursSouhaite: 5 })).rejects.toThrow(
+      /du 08\/12\/2026 au 10\/12\/2026 contient 3 jours ouvrés .* mais 5 jours sont nécessaires/,
+    );
+    expect(rag.propose).not.toHaveBeenCalled();
+  });
+
+  it('signale les salles occupées quand la période a assez de jours ouvrés', async () => {
+    const { service, candidates } = buildService();
+    candidates.findCandidates.mockResolvedValue({
+      formateurs: candidats.formateurs,
+      creneaux: [],
+      capaciteMax: 20,
+    });
+
+    await expect(service.propose(dto)).rejects.toThrow(/salles sont déjà occupées/);
+  });
+
   it('renvoie 404 quand la formation n’existe pas', async () => {
     const { service, formations } = buildService();
     formations.findOne.mockResolvedValue(null);

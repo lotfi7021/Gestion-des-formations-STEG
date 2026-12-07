@@ -131,10 +131,18 @@ Gestion-des-formations-STEG/
 │   ├── requirements.txt
 │   └── .env.example
 ├── stitch_steg_form_training_platform/ # maquettes Stitch (référence UI)
-├── AGENTS.md                           # conventions projet
-├── PAGES_ET_DESIGN.md                  # inventaire des pages
-├── DEMO_VIDEO_3MIN.md                  # scénario de démonstration
-└── RAPPORT_*                           # rapport de stage
+├── docs/                               # documentation projet
+│   ├── AGENTS.md                       # conventions projet
+│   ├── PAGES_ET_DESIGN.md              # inventaire des pages
+│   ├── DEMO_VIDEO_3MIN.md              # scénario de démonstration
+│   ├── COPILOT-IA.md                   # documentation copilote IA
+│   ├── PLAN_CONGES_SALAIRES.md         # plan projet
+│   └── RAPPORT_*                       # rapports de stage
+├── assets/                             # images et logos
+│   ├── logo-steg.png
+│   ├── logo-sesame.png
+│   └── images.jpg
+└── vibe_images/                        # images de démonstration
 ```
 
 ---
@@ -513,11 +521,11 @@ npm run rag:backfill # build + indexation RAG des évaluations existantes
 
 | Fichier | Contenu |
 |---|---|
-| `AGENTS.md` | Conventions de développement et commandes |
-| `PAGES_ET_DESIGN.md` | Inventaire détaillé des pages et du design |
-| `DEMO_VIDEO_3MIN.md` | Scénario de démonstration (3 minutes) |
-| `PLAN_CONGES_SALAIRES.md` | Plan projet / gestion des congés |
-| `RAPPORT_StegForma.tex` / `RAPPORT_StegForma.txt` | Rapport de stage |
+| `docs/AGENTS.md` | Conventions de développement et commandes |
+| `docs/PAGES_ET_DESIGN.md` | Inventaire détaillé des pages et du design |
+| `docs/DEMO_VIDEO_3MIN.md` | Scénario de démonstration (3 minutes) |
+| `docs/PLAN_CONGES_SALAIRES.md` | Plan projet / gestion des congés |
+| `docs/RAPPORT_StegForma.tex` / `docs/RAPPORT_StegForma.txt` | Rapport de stage |
 | `stitch_steg_form_training_platform/steg_formation_bizerte/DESIGN.md` | Charte graphique Stitch |
 
 ---

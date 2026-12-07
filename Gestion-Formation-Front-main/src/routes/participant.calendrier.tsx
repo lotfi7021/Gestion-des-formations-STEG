@@ -26,23 +26,15 @@ import { fr } from "date-fns/locale";
 import { addMonths, format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-
-function formatSessionTime(value: string | null | undefined, fallback: string | Date) {
-  return value ? value.slice(0, 5) : format(new Date(fallback), "HH:mm");
-}
-
-/**
- * Palette de couleurs pour distinguer les sessions sur le calendrier :
- * chaque session reçoit une couleur différente (cycle sur la palette).
- */
-const SESSION_COLORS = [
-  { color: "#dc2626", bg: "rgba(220, 38, 38, 0.14)" }, // rouge
-  { color: "#2563eb", bg: "rgba(37, 99, 235, 0.14)" }, // bleu
-  { color: "#16a34a", bg: "rgba(22, 163, 74, 0.14)" }, // vert
-  { color: "#ea580c", bg: "rgba(234, 88, 12, 0.14)" }, // orange
-  { color: "#7c3aed", bg: "rgba(124, 58, 237, 0.14)" }, // violet
-  { color: "#0d9488", bg: "rgba(13, 148, 136, 0.14)" }, // sarcelle
-];
+import {
+  SESSION_COLORS,
+  getSessionColor,
+  getSessionStatus,
+  getSessionsForDate,
+  getNextSession,
+  getSessionFillRate,
+} from "@/lib/calendar-utils";
+import { formatSessionTime } from "@/lib/date-utils";
 
 export const Route = createFileRoute("/participant/calendrier")({
   beforeLoad: () => {
@@ -50,16 +42,6 @@ export const Route = createFileRoute("/participant/calendrier")({
   },
   component: ParticipantCalendrier,
 });
-
-function sessionStatus(s: Session) {
-  if (s.isCancelled) return { label: "Annulée", cls: "bg-destructive/10 text-destructive" };
-  if (s.isCompleted) return { label: "Terminée", cls: "bg-muted text-muted-foreground" };
-  if (new Date(s.dateDebut) > new Date())
-    return { label: "À venir", cls: "bg-primary/10 text-primary" };
-  if (new Date(s.dateFin) >= new Date())
-    return { label: "En cours", cls: "bg-sky/20 text-primary" };
-  return { label: "Passée", cls: "bg-secondary text-muted-foreground" };
-}
 
 function ParticipantCalendrier() {
   const { data: sessions, isLoading } = useQuery({
@@ -447,7 +429,7 @@ function ParticipantCalendrier() {
                   )}
 
                   {sessionsForSelectedDate.map((s: Session) => {
-                    const status = sessionStatus(s);
+                    const status = getSessionStatus(s);
                     const count = s.participants?.length ?? 0;
                     const pct = s.capaciteMax ? Math.round((count / s.capaciteMax) * 100) : 0;
 
@@ -547,7 +529,7 @@ function ParticipantCalendrier() {
             (() => {
               const s = selectedSession;
               const f = selectedFormation || s.formation;
-              const status = sessionStatus(s);
+              const status = getSessionStatus(s);
               return (
                 <>
                   <div className="relative h-40 w-full overflow-hidden bg-primary">

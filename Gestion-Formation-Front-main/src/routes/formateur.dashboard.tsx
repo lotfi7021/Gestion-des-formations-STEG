@@ -79,6 +79,19 @@ function FormateurDashboard() {
     return true;
   });
 
+  // Sessions en cours / à venir d'abord (les plus proches), historique ensuite (le plus récent en premier)
+  const sortForDisplay = (a: Session, b: Session) => {
+    const nowMs = now.getTime();
+    const aEnd = new Date(a.dateFin).getTime();
+    const bEnd = new Date(b.dateFin).getTime();
+    const aActive = !a.isCancelled && aEnd >= nowMs;
+    const bActive = !b.isCancelled && bEnd >= nowMs;
+    if (aActive !== bActive) return aActive ? -1 : 1;
+    if (aActive) return new Date(a.dateDebut).getTime() - new Date(b.dateDebut).getTime();
+    return bEnd - aEnd;
+  };
+  const sortedFiltered = [...filtered].sort(sortForDisplay);
+
   const filters = [
     { key: "all" as const, label: "Toutes les sessions", count: mesSessions?.length ?? 0 },
     { key: "upcoming" as const, label: "À venir", count: upcomingCount },
@@ -242,7 +255,7 @@ function FormateurDashboard() {
           </div>
         ) : (
           <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((s: Session) => (
+            {sortedFiltered.map((s: Session) => (
               <SessionCard key={s.id} session={s} />
             ))}
           </div>
@@ -295,7 +308,8 @@ function SessionCard({ session }: { session: Session }) {
   const fillPct = capacity > 0 ? Math.min(100, Math.round((registered / capacity) * 100)) : 0;
   const now = new Date();
   const isUpcoming = new Date(session.dateDebut) > now;
-  const isOngoing = !session.isCompleted && new Date(session.dateFin) >= now && !isUpcoming;
+  const isOngoing =
+    !session.isCompleted && !session.isCancelled && new Date(session.dateFin) >= now && !isUpcoming;
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[var(--shadow-lift)]">
@@ -317,7 +331,15 @@ function SessionCard({ session }: { session: Session }) {
         <span className="absolute left-3 top-3 rounded-full bg-card/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary backdrop-blur">
           {session.formation?.type || "Formation"}
         </span>
-        {isUpcoming ? (
+        {session.isCancelled ? (
+          <span className="absolute right-3 top-3 rounded-full bg-destructive/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur">
+            Annulée
+          </span>
+        ) : session.isCompleted ? (
+          <span className="absolute right-3 top-3 rounded-full bg-card/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground backdrop-blur">
+            Terminée
+          </span>
+        ) : isUpcoming ? (
           <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-white" /> À venir
           </span>
@@ -327,7 +349,7 @@ function SessionCard({ session }: { session: Session }) {
           </span>
         ) : (
           <span className="absolute right-3 top-3 rounded-full bg-card/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground backdrop-blur">
-            Terminée
+            Passée
           </span>
         )}
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
