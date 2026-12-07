@@ -1,0 +1,44 @@
+# Node modules
+node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+.output/
+.vinxi/
+.tanstack/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.sqlite
+*.db
+
+# ChromaDB (rag-service)
+chroma_data/
+
+# Uploaded files (backend runtime)
+uploads/
+
+# Local admin utility (contains credentials)
+Gestion-Formation-Back-main/reset-password.js
+
+# Temporary files
+*.tmp
+*.bak

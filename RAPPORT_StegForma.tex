@@ -104,17 +104,40 @@
 
 \newcommand{\oui}{\ding{51}}
 
-% ---------- Macro capture d'écran (affiche un cadre si l'image est absente) ----------
+% ---------- Macro capture d'écran ----------
+% Usage : \capture{fichier}{Légende} ou \capture[largeur]{fichier}{Légende}
+% \texttt{fichier} peut être un PNG, JPG ou JPEG, avec ou sans extension,
+% placé dans figures/ ou ailleurs dans le projet (chemin relatif avec /).
+% Exemple : \capture{ma-capture.jpg}{Page de connexion}
+% Si l'image est absente, un cadre de remplacement s'affiche sans bloquer
+% la compilation.
+\makeatletter
+\let\steg@imgfile\empty
+\newcommand{\steg@tryimg}[1]{%
+  \ifx\steg@imgfile\empty
+    \IfFileExists{#1}{\gdef\steg@imgfile{#1}}{}%
+  \fi
+}
 \newcommand{\capture}[3][0.82\textwidth]{%
   \begin{figure}[H]\centering
-    \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+    \global\let\steg@imgfile\empty
+    \steg@tryimg{#2}%
+    \steg@tryimg{figures/#2}%
+    \steg@tryimg{#2.png}\steg@tryimg{#2.jpg}\steg@tryimg{#2.jpeg}%
+    \steg@tryimg{figures/#2.png}\steg@tryimg{figures/#2.jpg}\steg@tryimg{figures/#2.jpeg}%
+    \steg@tryimg{#2.PNG}\steg@tryimg{#2.JPG}\steg@tryimg{#2.JPEG}%
+    \steg@tryimg{figures/#2.PNG}\steg@tryimg{figures/#2.JPG}\steg@tryimg{figures/#2.JPEG}%
+    \ifx\steg@imgfile\empty
       \fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering\itshape
-      [Emplacement de la capture d'écran : \texttt{#2}]\\[2mm]
-      Déposez le fichier image à la racine du projet puis recompilez.}}%
-    }
+      [Image manquante : \texttt{#2}]\\[2mm]
+      Déposez votre capture (PNG ou JPG) dans \texttt{figures/} puis recompilez.}}%
+    \else
+      \includegraphics[width=#1]{\steg@imgfile}%
+    \fi
     \caption{#3}
   \end{figure}%
 }
+\makeatother
 
 \begin{document}
 
@@ -153,9 +176,9 @@ Ma contribution au sein de l'équipe projet a porté principalement sur le \text
 Ce rapport est organisé comme suit :
 \begin{itemize}[label=\textbullet]
     \item Le \textbf{chapitre 1} présente le contexte du projet, l'organisme d'accueil, la problématique et les objectifs visés ;
-    \item Le \textbf{chapitre 2} décrit le processus méthodologique adopté pour mener à bien le projet ;
-    \item Le \textbf{chapitre 3} détaille l'analyse et la spécification des besoins fonctionnels et non fonctionnels ;
-    \item Le \textbf{chapitre 4} présente la réalisation technique de la solution, incluant le module d'intelligence artificielle ;
+    \item Le \textbf{chapitre 2} décrit le processus méthodologique adopté, puis l'analyse et la spécification des besoins (acteurs, exigences, modélisation UML) ;
+    \item Le \textbf{chapitre 3} est consacré au module d'intelligence artificielle : assistant conversationnel, moteur RAG documentaire et copilote de planification ;
+    \item Le \textbf{chapitre 4} présente la réalisation technique de la plateforme, les sprints de développement et les tests ;
     \item Le rapport se termine par une \textbf{conclusion générale} qui dresse le bilan du stage et présente les perspectives d'évolution du projet.
 \end{itemize}
 
@@ -246,18 +269,20 @@ L'analyse de cet existant révèle plusieurs limites structurelles : absence de 
 \addcontentsline{toc}{section}{Conclusion du chapitre 1}
 \hrulefill
 
-Ce premier chapitre a permis de poser les bases du projet en présentant l'organisme d'accueil, la problématique identifiée et les objectifs visés. L'étude de l'existant a mis en évidence les limites des outils actuels et la nécessité de développer une solution intégrée. Le chapitre suivant est consacré au processus méthodologique adopté pour mener à bien ce projet.
+Ce premier chapitre a permis de poser les bases du projet en présentant l'organisme d'accueil, la problématique identifiée et les objectifs visés. L'étude de l'existant a mis en évidence les limites des outils actuels et la nécessité de développer une solution intégrée. Le chapitre suivant est consacré au processus méthodologique adopté pour mener à bien ce projet, puis à l'analyse et à la spécification des besoins de la plateforme.
 
 % ############################################################
-% CHAPITRE 2 — PROCESSUS MÉTHODOLOGIQUE
+% CHAPITRE 2 — PROCESSUS MÉTHODOLOGIQUE ET ANALYSE DES BESOINS
 % ############################################################
-\chapter{Processus méthodologique}
+\chapter{Processus méthodologique et analyse des besoins}
 \setstretch{1.3}
 
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
 
 Pour la réussite du projet StegForma, nous avons adopté la méthodologie agile \textbf{Scrum}, qui organise le travail en itérations courtes (sprints) et assure un suivi continu du développement.
+
+Ce chapitre présente également l'analyse et la spécification des besoins, qui traduisent le contexte du projet en exigences fonctionnelles et non fonctionnelles et en modèles UML.
 
 \section{Méthodologie adoptée : Scrum}
 
@@ -272,7 +297,7 @@ La méthode repose sur trois rôles principaux :
 
 Plusieurs artéfacts servent à organiser le travail : le \textbf{Product Backlog} (liste des fonctionnalités), le \textbf{Sprint Backlog} (tâches sélectionnées pour un sprint) et le \textbf{Sprint Burn-Down Chart} (graphique d'avancement). La figure ci-dessous illustre le fonctionnement général de la méthodologie Scrum.
 
-\capture[8cm]{Scrum.png}{Le processus de la méthodologie Scrum}
+\capture[8cm]{scrum.png}{Le processus de la méthodologie Scrum}
 
 \section{Gestion du projet avec Scrum}
 
@@ -302,7 +327,7 @@ Le projet a été organisé à partir d'un \textit{Product Backlog} défini avec
 \hline
 9 & Notifications & Recevoir des notifications in-app et par e-mail sur les événements clés. & Moyen \\
 \hline
-10 & Assistant IA & Chatbot d'action et assistant RAG (résumés et questions sur les supports). & Moyen \\
+10 & Assistant IA & Chatbot d'action, assistant RAG (résumés et questions sur les supports) et copilote de planification des sessions. & Moyen \\
 \hline
 \end{tabular}
 \caption{Backlog réduit du projet StegForma}
@@ -344,22 +369,7 @@ k6 & Tests de charge de l'API \\
 \end{table}
 
 % -----------------------------------------------------------
-\section*{Conclusion}
-\addcontentsline{toc}{section}{Conclusion du chapitre 2}
-\hrulefill
-
-Le processus méthodologique basé sur l'approche agile Scrum a permis de structurer efficacement le développement de la plateforme. La gestion par sprints, le backlog et l'environnement technique constituent le socle de la réalisation. Le chapitre suivant détaille l'analyse et la spécification des besoins.
-
-% ############################################################
-% CHAPITRE 3 — ANALYSE ET SPÉCIFICATION DES BESOINS
-% ############################################################
-\chapter[Analyse et spécification des besoins]{Analyse et spécification des besoins}
-
-\section*{Introduction}
-\addcontentsline{toc}{section}{Introduction}
-\hrulefill
-
-Ce chapitre est consacré à l'analyse détaillée des besoins de la plateforme StegForma. Il identifie les différents acteurs du système, modélise les besoins fonctionnels et non fonctionnels à l'aide de diagrammes UML, et formalise les spécifications qui guideront la phase de réalisation.
+L'analyse des besoins constitue la seconde partie de ce chapitre. Elle identifie les acteurs du système, formalise les exigences fonctionnelles et non fonctionnelles et modélise les interactions à l'aide de diagrammes UML, afin de guider la phase de réalisation.
 
 % -----------------------------------------------------------
 \section{Identification des acteurs}
@@ -390,29 +400,7 @@ Le diagramme de la Figure~\ref{fig:usecase} illustre les principales interaction
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\small]
-% Acteurs
-\node (part) at (0,0) {\begin{tabular}{c}\textbf{Participant}\\ \small (bonhomme)\end{tabular}};
-\node (form) at (0,-4) {\begin{tabular}{c}\textbf{Formateur}\\ \small (bonhomme)\end{tabular}};
-\node (adm) at (0,-8) {\begin{tabular}{c}\textbf{Administrateur}\\ \small (bonhomme)\end{tabular}};
-% Frontière système
-\draw[stegblue,thick,rounded corners] (2.4,1.2) rectangle (12,-9.2);
-\node[stegblue] at (7.2,0.85) {\textbf{Plateforme StegForma}};
-% Cas d'utilisation
-\node[draw,ellipse,minimum width=3.2cm] (uc1) at (5,-0.4) {Consulter le catalogue};
-\node[draw,ellipse,minimum width=3.2cm] (uc2) at (9.4,-0.4) {S'inscrire / Payer};
-\node[draw,ellipse,minimum width=3.2cm] (uc3) at (5,-2.3) {Consulter ses certificats};
-\node[draw,ellipse,minimum width=3.2cm] (uc4) at (9.4,-2.3) {Utiliser l'assistant IA};
-\node[draw,ellipse,minimum width=3.2cm] (uc5) at (5,-4.4) {Suivre ses sessions};
-\node[draw,ellipse,minimum width=3.2cm] (uc6) at (9.4,-4.4) {Signer les documents};
-\node[draw,ellipse,minimum width=3.2cm,align=center] (uc7) at (5,-6.6) {Gérer formations \\ et sessions};
-\node[draw,ellipse,minimum width=3.2cm] (uc8) at (9.4,-6.6) {Valider paiements};
-\node[draw,ellipse,minimum width=3.2cm,align=center] (uc9) at (7.2,-8.6) {Générer certificats \\ et documents};
-% Liens
-\draw (part)--(uc1); \draw (part)--(uc2); \draw (part)--(uc3);
-\draw (form)--(uc5); \draw (form)--(uc4); \draw (form)--(uc6);
-\draw (adm)--(uc7); \draw (adm)--(uc8); \draw (adm)--(uc9); \draw (adm)--(uc4);
-\end{tikzpicture}
+\includegraphics[width=0.92\textwidth]{figures/use-cases.png}
 \caption{Diagramme de cas d'utilisation de la plateforme StegForma}
 \label{fig:usecase}
 \end{figure}
@@ -449,7 +437,7 @@ AF-09 & Documents signés & Génération et signature multi-rôles de la convent
 \hline
 AF-10 & Notification & Notifications in-app et e-mails transactionnels (inscription, approbation, certificat disponible, désactivation). \\
 \hline
-AF-11 & Assistant IA & Chatbot de questions/réponses par rôle, assistant d'action pour l'administrateur, résumés de formation (RAG) et de session, texte de certificat. \\
+AF-11 & Assistant IA & Chatbot de questions/réponses par rôle, assistant d'action pour l'administrateur, copilote de planification des sessions, résumés de formation (RAG) et de session, texte de certificat. \\
 \hline
 AF-12 & Recherche & Recherche globale multi-entités accessible au clavier (palette de commandes). \\
 \hline
@@ -487,20 +475,7 @@ La Figure~\ref{fig:seqauth} illustre le flux d'authentification, du formulaire d
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\scriptsize,xscale=1.0,yscale=0.9]
-\node (c) at (0,0.5) {\textbf{Participant}}; \draw[dashed] (0,0)--(0,-7);
-\node (f) at (3.2,0.5) {\textbf{Frontend}}; \draw[dashed] (3.2,0)--(3.2,-7);
-\node (a) at (6.6,0.5) {\textbf{API NestJS}}; \draw[dashed] (6.6,0)--(6.6,-7);
-\node (j) at (10,0.5) {\textbf{JWT}}; \draw[dashed] (10,0)--(10,-7);
-\draw[-{Latex}] (0,-0.6)--(3.2,-0.6) node[midway,above]{login, mdp};
-\draw[-{Latex}] (3.2,-1.4)--(6.6,-1.4) node[midway,above]{POST /api/auth/login};
-\draw[-{Latex}] (6.6,-2.2)--(6.6,-2.6) node[midway,right]{bcrypt.compare};
-\draw[-{Latex}] (6.6,-3.2)--(10,-3.2) node[midway,above]{sign(access 15 min)};
-\draw[-{Latex}] (10,-3.8)--(6.6,-3.8) node[midway,above]{access\_token};
-\draw[-{Latex}] (6.6,-4.4)--(6.6,-4.8) node[midway,right,align=left]{hash(refresh)\\+ lastLogin};
-\draw[-{Latex}] (6.6,-5.4)--(3.2,-5.4) node[midway,above]{tokens + profil};
-\draw[-{Latex}] (3.2,-6.2)--(0,-6.2) node[midway,above]{redirection selon rôle};
-\end{tikzpicture}
+\includegraphics[width=0.92\textwidth]{figures/sequence-auth.png}
 \caption{Diagramme de séquence -- processus d'authentification}
 \label{fig:seqauth}
 \end{figure}
@@ -511,19 +486,7 @@ La Figure~\ref{fig:seqrag} décrit le calcul de la réponse de l'assistant docum
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\scriptsize,xscale=1.0,yscale=0.9]
-\node (p) at (0,0.5) {\textbf{Participant}}; \draw[dashed] (0,0)--(0,-7);
-\node (a) at (3.6,0.5) {\textbf{API / AiService}}; \draw[dashed] (3.6,0)--(3.6,-7);
-\node (r) at (7.2,0.5) {\textbf{RAG + Embeddings}}; \draw[dashed] (7.2,0)--(7.2,-7);
-\node (l) at (10.6,0.5) {\textbf{LLM}}; \draw[dashed] (10.6,0)--(10.6,-7);
-\draw[-{Latex}] (0,-0.6)--(3.6,-0.6) node[midway,above]{question};
-\draw[-{Latex}] (3.6,-1.4)--(7.2,-1.4) node[midway,above]{buildContext(docs, question)};
-\draw[-{Latex}] (7.2,-2.2)--(7.2,-2.6) node[midway,right,align=left]{chunks +\\embedding requête};
-\draw[-{Latex}] (7.2,-3.2)--(3.6,-3.2) node[midway,above]{top-k chunks + sources};
-\draw[-{Latex}] (3.6,-4.0)--(10.6,-4.0) node[midway,above]{prompt (contexte + JSON)};
-\draw[-{Latex}] (10.6,-4.8)--(3.6,-4.8) node[midway,above]{réponse + sources + confiance};
-\draw[-{Latex}] (3.6,-5.8)--(0,-5.8) node[midway,above]{réponse citée};
-\end{tikzpicture}
+\includegraphics[width=0.92\textwidth]{figures/sequence-rag.png}
 \caption{Diagramme de séquence -- assistant IA documentaire (RAG)}
 \label{fig:seqrag}
 \end{figure}
@@ -543,79 +506,166 @@ Les principales interfaces de la plateforme ont été conçues sous forme de maq
     \item \textbf{Assistant IA} : fenêtre de conversation et assistant contextuel intégré à la fiche de formation.
 \end{itemize}
 
-\subsection{Spécifications des endpoints API}
-
-L'API backend, préfixée par \texttt{/api}, expose les principaux endpoints présentés dans le tableau~\ref{tab:api}.
-
-\begin{longtable}{|l|l|p{5.4cm}|p{2.2cm}|}
-\hline
-\textbf{Méthode} & \textbf{Route} & \textbf{Description} & \textbf{Rôle} \\
-\hline
-\endhead
-POST & /api/auth/login & Authentification (e-mail / identifiant) & Public \\
-\hline
-POST & /api/auth/register & Demande de création de compte & Public \\
-\hline
-POST & /api/auth/refresh & Renouvellement du jeton d'accès & Public \\
-\hline
-GET & /api/auth/profile & Profil de l'utilisateur connecté & Tous \\
-\hline
-PATCH & /api/auth/approve/:id & Approuver un compte en attente & Admin \\
-\hline
-GET & /api/formations & Catalogue des formations & Public \\
-\hline
-POST & /api/formations & Créer une formation & Admin \\
-\hline
-PATCH & /api/formations/:id & Modifier une formation & Admin \\
-\hline
-POST & /api/formations/:id/upload & Téléverser un support & Admin \\
-\hline
-GET & /api/formations/:id/ai-summary & Résumé IA (RAG) de la formation & Participant \\
-\hline
-POST & /api/formations/:id/ai-ask & Question IA sur la formation & Participant \\
-\hline
-GET & /api/sessions & Liste des sessions & Authentifié \\
-\hline
-POST & /api/sessions & Créer une session & Admin \\
-\hline
-POST & /api/sessions/:id/enroll & Inscrire un participant & Admin \\
-\hline
-POST & /api/sessions/:id/summary & Résumé IA de la session & Admin \\
-\hline
-POST & /api/inscriptions/admin & Créer une inscription & Admin \\
-\hline
-PATCH & /api/inscriptions/:id/confirm-payment & Confirmer un paiement & Admin \\
-\hline
-DELETE & /api/inscriptions/:id/reject & Refuser un paiement & Admin \\
-\hline
-GET & /api/presences/session/:sessionId & Liste de présence d'une session & Admin / Formateur \\
-\hline
-POST & /api/evaluations & Soumettre une évaluation & Participant \\
-\hline
-POST & /api/certificates/generate/:sessionId & Générer les certificats d'une session & Admin \\
-\hline
-POST & /api/certificates/:id/generate-text & Générer le texte IA du certificat & Admin \\
-\hline
-POST & /api/signatures & Enregistrer une signature & Tous \\
-\hline
-POST & /api/signatures/generate-convention/:sessionId/:participantId & Générer une convention & Admin \\
-\hline
-POST & /api/sessions/:sessionId/documents/upload & Téléverser un document de session & Admin / Formateur \\
-\hline
-POST & /api/chatbot/ask & Interroger l'assistant conversationnel & Tous \\
-\hline
-\caption{Principaux endpoints de l'API}
-\label{tab:api}
-\end{longtable}
-
 % -----------------------------------------------------------
 \enlargethispage{2cm}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion du chapitre 2}
+\hrulefill
+
+Ce chapitre a présenté la démarche méthodologique adoptée -- Scrum, la planification par sprints et l'environnement technique -- puis l'analyse complète des besoins de StegForma. Les acteurs, les exigences fonctionnelles et non fonctionnelles, les diagrammes UML et les maquettes ont permis de formaliser le périmètre du système et de préparer sa réalisation. Le chapitre suivant est consacré au module d'intelligence artificielle, qui constitue le cœur de ma contribution : assistant conversationnel, moteur documentaire RAG et copilote de planification.
+
+% ############################################################
+% CHAPITRE 3 — INTELLIGENCE ARTIFICIELLE ET MOTEUR RAG
+% ############################################################
+\chapter{Intelligence artificielle et moteur RAG}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+\hrulefill
+
+L'intelligence artificielle constitue le cœur de ma contribution au projet StegForma. Elle ne se limite pas à un chatbot : elle doit comprendre les supports de formation, retrouver l'information utile dans l'historique des évaluations et assister l'administrateur dans la planification des sessions, tout en restant fiable et contrôlable. Ce chapitre présente les objectifs et les principes retenus, l'architecture du module, puis chacune de ses briques : l'assistant conversationnel, le moteur documentaire RAG, le copilote de planification et la génération assistée de textes. Il se termine par les mécanismes de sécurité et les limites du dispositif.
+
+\section{Objectifs et principes de conception}
+
+Le dispositif de formation produit une masse importante de textes : supports PDF, programmes, consignes, comptes-rendus et commentaires d'évaluation. Exploiter ces documents suppose de retrouver les passages pertinents pour une question donnée. Un modèle de langage employé seul ne convient pas : il ne connaît pas les documents internes et peut produire des réponses plausibles mais fausses. Nous avons donc retenu l'approche \textbf{RAG} (Retrieval-Augmented Generation), dans laquelle la réponse est construite à partir d'extraits réellement retrouvés dans les documents, puis cités.
+
+Quatre principes ont guidé la conception :
+\begin{itemize}
+    \item \textbf{ancrage documentaire} : toute réponse s'appuie sur un contexte retrouvé et cite ses sources ; l'absence d'information est déclarée explicitement plutôt qu'inventée ;
+    \item \textbf{humain dans la boucle} : le copilote propose, mais l'administrateur valide, ajuste et crée la session ;
+    \item \textbf{confidentialité} : les embeddings des supports sont calculés localement et un participant ne peut interroger que les formations auxquelles il est rattaché ;
+    \item \textbf{dégradation maîtrisée} : chaque fonction dispose d'un repli et un service d'IA indisponible ne bloque jamais une opération métier.
+\end{itemize}
+
+\section{Architecture du module}
+
+Le module est réparti entre le backend NestJS et un microservice Python, selon la nature des traitements :
+\begin{itemize}
+    \item le module \texttt{chatbot} gère la conversation et l'exécution d'actions pour l'administrateur ;
+    \item le module \texttt{ai} met en œuvre le RAG documentaire : extraction des PDF, découpage, vectorisation et recherche ;
+    \item le module \texttt{planning-copilot} prépare les candidats et les statistiques, puis dialogue avec le microservice ;
+    \item le microservice \texttt{rag-service} (FastAPI, port 8001) assure la recherche des commentaires d'évaluation dans \textbf{ChromaDB} et l'appel au modèle de langage, protégé par une clé API partagée.
+\end{itemize}
+
+Deux chaînes de vectorisation coexistent, adaptées à leurs usages. Pour les \textbf{supports documentaires}, les embeddings sont calculés localement avec le modèle \textbf{E5 multilingue} (ONNX, \texttt{@xenova/transformers}) : aucun document ne quitte le serveur et les vecteurs sont mis en cache en mémoire et sur disque. Pour les \textbf{commentaires d'évaluation}, le microservice utilise un modèle \texttt{sentence-transformers} multilingue et une base ChromaDB persistante en similarité cosinus, ce qui autorise une recherche filtrée par formation ou par type de formation.
+
+Le fournisseur de langage est configurable : \textbf{Ollama} avec Gemma 3 4B en local par défaut, ou l'API \textbf{Groq} en option. Le microservice impose une sortie JSON stricte (température 0,2) et des délais d'attente de 60 secondes pour une proposition et de 15 secondes pour l'indexation. Le diagramme de séquence de la Figure~\ref{fig:seqrag}, présenté au chapitre précédent, détaille le cheminement d'une question documentaire entre le participant, l'API, le moteur RAG et le modèle.
+
+\section{Assistant conversationnel (chatbot à actions)}
+
+Le chatbot s'adapte au rôle de l'utilisateur. Pour un \textbf{participant} ou un \textbf{formateur}, il répond aux questions en s'appuyant sur un contexte extrait de la base (formations, sessions, inscriptions personnelles, évaluations). Pour un \textbf{administrateur}, il peut en outre \textbf{exécuter des actions} en langage naturel grâce à une étape de détection d'intention :
+
+\begin{itemize}
+    \item création d'une formation, d'une session, d'un participant ou d'un formateur ;
+    \item validation ou refus d'un paiement ;
+    \item suppression d'une formation, d'une session, d'un participant ou d'un formateur ;
+    \item désactivation d'un compte utilisateur.
+\end{itemize}
+
+La détection d'intention combine des expressions régulières et un appel au modèle de langage qui renvoie un objet JSON décrivant l'action et ses paramètres ; le service exécute ensuite l'opération correspondante et confirme le résultat à l'administrateur.
+
+\capture{chatbot.png}{Assistant conversationnel}
+
+\section{Moteur documentaire RAG}
+
+Le moteur RAG (Retrieval-Augmented Generation) permet de \textbf{résumer le contenu réel} des supports partagés dans une formation et de \textbf{répondre aux questions} des participants à partir de ces documents. Le principe général est illustré par la Figure~\ref{fig:rag} : les documents PDF sont découpés en fragments, vectorisés, puis les fragments les plus proches de la question sont injectés dans le prompt du modèle, qui produit une réponse sourcée.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/rag-pipeline.png}
+\caption{Pipeline du moteur RAG de StegForma}
+\label{fig:rag}
+\end{figure}
+
+Les choix techniques du moteur RAG sont les suivants :
+\begin{itemize}
+    \item \textbf{Extraction} : le texte des PDF est extrait page par page (pdf-parse) puis découpé en fragments avec recouvrement pour ne pas couper les idées ;
+    \item \textbf{Vectorisation locale} : les fragments et la question sont transformés en vecteurs par un modèle \textbf{E5 multilingue} exécuté localement (ONNX, via \texttt{@xenova/transformers}), sans appel réseau ni coût ;
+    \item \textbf{Sélection} : les fragments sont classés par similarité cosinus ; les plus pertinents (top-k, seuil 0,3) sont retenus dans la limite d'un \textbf{budget de contexte} adapté à la fenêtre du modèle local ;
+    \item \textbf{Génération encadrée} : le modèle reçoit des consignes strictes -- répondre en français, ne se fonder que sur le contexte, citer les sources au format \texttt{(fichier.pdf, page N)} et déclarer explicitement l'absence d'information plutôt que d'inventer ;
+    \item \textbf{Sortie structurée} : la réponse est demandée au format JSON (\texttt{reponse}, \texttt{trouve}, \texttt{confiance}, \texttt{sources}), ce qui permet d'afficher des \textbf{citations} et un \textbf{niveau de confiance} ;
+    \item \textbf{Performances et robustesse} : mise en cache des fragments vectorisés (mémoire + disque), cache des résumés de formation (durée de vie 24~h, invalidé si les documents changent), \textbf{repli par mots-clés} si les embeddings sont indisponibles et \textbf{repli hors-ligne} restituant les extraits les plus pertinents si le modèle est injoignable.
+\end{itemize}
+
+Le tableau~\ref{tab:ragparams} récapitule les paramètres principaux du pipeline.
+
+\begin{table}[H]
+\centering
+\caption{Paramètres du moteur RAG documentaire}
+\label{tab:ragparams}
+\begin{tabular}{|p{4.2cm}|p{4.2cm}|p{5.0cm}|}
+\hline
+\textbf{Paramètre} & \textbf{Valeur} & \textbf{Rôle} \\
+\hline
+Taille des fragments & 1200 caractères & Préserver un contexte suffisant par extrait \\
+\hline
+Chevauchement & 150 caractères & Éviter de couper une idée entre deux fragments \\
+\hline
+Modèle d'embedding & E5 multilingue (ONNX) & Vectorisation locale, sans appel réseau \\
+\hline
+Similarité & Cosinus, seuil 0,3 & Ne retenir que les passages réellement proches \\
+\hline
+Budget de contexte & Adapté à la fenêtre du modèle & Limiter la taille du prompt \\
+\hline
+Cache des résumés & 24~h, invalidé si les documents changent & Éviter de recalculer un résumé identique \\
+\hline
+Sortie & JSON : reponse, trouve, confiance, sources & Afficher les citations et la confiance \\
+\hline
+\end{tabular}
+\end{table}
+
+L'accès au RAG est \textbf{contrôlé} : un participant ne peut interroger que les formations auxquelles il est inscrit (ou dans lesquelles il a été affecté), garantissant la confidentialité des supports.
+
+\capture{assistant-rag.png}{Assistant IA contextuel d'une formation (résumé et questions)}
+
+\section{Copilote de planification des sessions}
+
+Le copilote de planification est une aide à la décision destinée à l'administrateur. À partir d'une formation, d'une période et, s'il le souhaite, d'une durée, il propose un \textbf{formateur}, un \textbf{créneau} (dates et salle), une \textbf{capacité}, un \textbf{programme jour par jour}, des \textbf{justifications chiffrées}, une ou plusieurs \textbf{alternatives} ainsi que les \textbf{risques} à surveiller. La proposition n'est jamais appliquée automatiquement : l'administrateur la relit, peut modifier le programme et les paramètres, puis crée la session en un clic. La Figure~\ref{fig:copilot} en présente la chaîne de traitement.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/copilot-pipeline.png}
+\caption{Chaîne de traitement du copilote de planification}
+\label{fig:copilot}
+\end{figure}
+
+Le fonctionnement se déroule en cinq étapes :
+\begin{enumerate}
+    \item \textbf{Constitution des candidats.} Le service \texttt{CandidatesService} ne retient que les formateurs actifs, compatibles avec la spécialité de la formation, disponibles sur la période et non déjà engagés dans une session qui la chevauche ; il les trie par note globale et conserve au plus trois profils. Il construit ensuite au plus trois créneaux de jours ouvrés (lundi--vendredi) d'une durée de 1 à 30 jours, en vérifiant la disponibilité des salles et la capacité maximale.
+    \item \textbf{Calcul de l'historique.} Le service \texttt{HistoryService} agrège en SQL les sessions passées de la même formation ou du même type : nombre de sessions, taux de remplissage moyen, note moyenne et nombre d'évaluations, notes par formateur, durée moyenne, capacité médiane, remplissage des douze derniers mois et taux d'absence.
+    \item \textbf{Recherche d'expérience.} Les commentaires d'évaluation sont vectorisés et stockés dans \textbf{ChromaDB} (similarité cosinus). Le microservice recherche les huit commentaires les plus proches de la formation, en se limitant à la même formation ou au même type de formation, et les transmet au modèle comme contexte.
+    \item \textbf{Génération encadrée.} Le modèle (Groq, sortie JSON, température 0,2) reçoit la formation, les statistiques, les candidats et les commentaires. Le prompt impose de choisir un identifiant \emph{parmi les candidats fournis}, de citer au moins un chiffre dans chaque justification, de ne pas dépasser la capacité maximale et de traiter les commentaires comme de simples données, ce qui protège contre l'injection de consignes.
+    \item \textbf{Double validation.} La proposition est d'abord contrôlée par le service Python (schéma, identifiants, capacité), avec une seconde tentative en cas de réponse invalide. Le backend NestJS la revalide ensuite systématiquement : formateur et créneau issus des candidats, capacité entière comprise entre 1 et le maximum. Une proposition non conforme est rejetée avec un message explicite plutôt que présentée à l'utilisateur.
+\end{enumerate}
+
+Les commentaires d'évaluation sont indexés automatiquement : chaque création ou modification d'une évaluation met à jour le document correspondant dans ChromaDB, et une suppression le retire. L'indexation est asynchrone et non bloquante : si le microservice est arrêté, l'opération métier aboutit quand même et un script de réindexation permet de rattraper l'historique.
+
+Côté interface, une page dédiée « Copilote IA » est accessible depuis le menu d'administration et depuis la page des sessions (« Proposer avec l'IA »). Le résultat est présenté sous forme de cartes de décision (formateur, dates et salle, capacité, programme) accompagnées des chiffres de l'historique, d'un programme jour par jour \textbf{modifiable}, d'alternatives applicables sans relancer le modèle, des risques identifiés et des commentaires sources. La création de la session reprend ces valeurs et conserve le programme adapté dans les notes de la session.
+
+Le copilote est réservé aux administrateurs (jetons JWT et guard de rôle). Il reste dépendant de deux conditions : le microservice \texttt{rag-service} doit être démarré (port 8001, clé API partagée) et l'historique doit contenir des évaluations pour que la recherche apporte un contexte utile. En cas d'indisponibilité, l'API renvoie une erreur 503 explicite ; si aucun formateur ou créneau ne correspond, une erreur 422 invite à élargir la période. L'intelligence artificielle reste ainsi une aide : la décision et la création de la session demeurent sous le contrôle de l'administrateur.
+
+\section{Génération assistée de textes}
+
+Le module IA produit également deux contenus rédactionnels :
+\begin{itemize}
+    \item le \textbf{résumé de session}, construit à partir de données structurées (taux de présence, notes moyennes, points forts, axes d'amélioration, commentaires) et destiné aux comptes-rendus officiels ;
+    \item le \textbf{texte du certificat}, généré au format JSON strict (titre, corps, mention d'assiduité, compétences) à partir de l'assiduité et de la note du participant.
+\end{itemize}
+
+Pour chacune de ces fonctions, un \textbf{texte de repli} déterministe est prévu : même si le modèle de langage est indisponible, l'utilisateur obtient toujours un résultat cohérent. Le choix du fournisseur est configurable : \textbf{modèle local} (Ollama, Gemma 3 4B) par défaut, ou \textbf{API cloud} (Groq) via une variable d'environnement. Les appels intègrent un mécanisme de \textbf{nouvel essai avec délai croissant} en cas de limitation de débit ou d'erreur serveur.
+
+\section{Sécurité, robustesse et limites}
+
+La fiabilité du dispositif repose sur des sorties JSON contraintes et des règles métier : identifiants choisis parmi les candidats, capacité bornée, justifications chiffrées et commentaires d'évaluation traités comme de simples données pour limiter l'injection de prompt. La proposition est validée deux fois, côté Python puis côté NestJS. Les pannes sont explicites (503 si le microservice est injoignable, 422 si aucun candidat ne correspond), l'indexation est non bloquante et la génération de textes dispose d'un repli. L'accès au RAG est restreint aux formations de l'utilisateur et les échanges entre l'API et le microservice sont authentifiés par une clé partagée.
+
+Le dispositif présente néanmoins des limites : la qualité dépend des supports et de la richesse de l'historique ; le modèle reste non déterministe, ce qui justifie la température basse et la validation systématique ; le microservice est un composant supplémentaire à déployer. Ces limites dessinent les perspectives d'évolution : enrichissement des sources indexées, mesure de la qualité des réponses et extension du copilote à d'autres décisions de planification.
 
 \section*{Conclusion}
 \addcontentsline{toc}{section}{Conclusion du chapitre 3}
 \hrulefill
 
-L'analyse et la spécification des besoins ont permis de formaliser l'ensemble des exigences fonctionnelles et non fonctionnelles de la plateforme StegForma. Les diagrammes UML fournissent une vision claire des interactions et des structures de données. Le chapitre suivant présente la réalisation concrète de la solution.
+Ce chapitre a présenté le module d'intelligence artificielle de StegForma : un assistant conversationnel capable d'actions, un moteur RAG documentaire qui répond avec citations et niveau de confiance, un copilote de planification fondé sur l'historique des évaluations et un générateur de textes. L'architecture combine des traitements locaux pour les supports et un microservice spécialisé pour la recherche vectorielle, avec des garde-fous techniques et une validation humaine. Le chapitre suivant présente la réalisation de la plateforme, sprint par sprint, ainsi que les dispositifs de sécurité et de test.
 
 % ############################################################
 % CHAPITRE 4 — RÉALISATION
@@ -625,7 +675,7 @@ L'analyse et la spécification des besoins ont permis de formaliser l'ensemble d
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
 
-Dans ce chapitre, nous présentons la réalisation concrète de la plateforme StegForma à travers les différents sprints de développement. Chaque étape est illustrée par une capture d'écran des interfaces réalisées. Nous décrivons également, de manière détaillée, le fonctionnement du module d'intelligence artificielle (assistant conversationnel, moteur RAG, génération de certificats) et les traitements métier associés.
+Dans ce chapitre, nous présentons la réalisation concrète de la plateforme StegForma à travers les différents sprints de développement. Chaque étape est illustrée par une capture d'écran des interfaces réalisées. Le module d'intelligence artificielle, cœur de ma contribution, fait l'objet du chapitre précédent ; ce chapitre se concentre sur l'architecture, les fonctionnalités métier et les dispositifs de sécurité et de test.
 
 \section{Architecture de la solution}
 
@@ -633,16 +683,7 @@ La plateforme adopte une architecture trois tiers. Le navigateur accède à l'ap
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\small,node distance=1.1cm and 1.6cm,every node/.style={align=center}]
-\node[draw,rounded corners,fill=lightblue,minimum width=3cm,minimum height=1cm] (cl) {Client\\ (navigateur)};
-\node[draw,rounded corners,fill=lightblue,right=of cl,minimum width=3.4cm,minimum height=1cm] (fr) {Frontend\\ TanStack Start + React 19};
-\node[draw,rounded corners,fill=lightblue,right=of fr,minimum width=3.2cm,minimum height=1cm] (api) {API REST\\ NestJS (:3000)};
-\node[draw,rounded corners,fill=codegray,below=of api,minimum width=3.2cm] (db) {MySQL};
-\node[draw,rounded corners,fill=codegray,left=of db,minimum width=3.2cm] (smtp) {SMTP\\(e-mail)};
-\node[draw,rounded corners,fill=codegray,left=of smtp,minimum width=3.4cm] (ia) {IA : Ollama / Groq\\ + embeddings};
-\draw[-{Latex}] (cl)--(fr); \draw[-{Latex}] (fr)--(api);
-\draw[-{Latex}] (api)--(db); \draw[-{Latex}] (api)--(smtp); \draw[-{Latex}] (api)--(ia);
-\end{tikzpicture}
+\includegraphics[width=0.88\textwidth]{figures/architecture.png}
 \caption{Architecture générale de la solution StegForma}
 \label{fig:archi}
 \end{figure}
@@ -655,7 +696,7 @@ La première brique développée est l'authentification. L'utilisateur peut se c
 
 Les nouveaux comptes (formateurs, participants) sont créés en \textbf{attente d'approbation} : un administrateur les valide ou les rejette depuis l'écran des approbations, et un e-mail de bienvenue est envoyé automatiquement.
 
-\capture{page auth.png}{Interface d'authentification}
+\capture{page-auth.png}{Interface d'authentification}
 
 Après connexion, chaque profil est redirigé vers son espace : console d'administration, tableau de bord formateur ou portail participant.
 
@@ -663,17 +704,17 @@ Après connexion, chaque profil est redirigé vers son espace : console d'admini
 
 L'administrateur gère l'ensemble du catalogue. Chaque formation possède un titre, une description, des objectifs, des prérequis, une catégorie, un tarif, une durée (heures et jours), une capacité maximale, une image de couverture et des supports pédagogiques. Quatre \textbf{types} de formation sont distingués : \emph{intra} (une seule entreprise), \emph{inter} (plusieurs entreprises), \emph{catalogue} (formations publiques) et \emph{cycle} (formation longue).
 
-\capture{liste formations.png}{Liste des formations (catalogue)}
+\capture{liste-formations.png}{Liste des formations (catalogue)}
 
 Pour créer ou modifier une formation, l'administrateur remplit un formulaire complet et peut téléverser une image et des supports.
 
-\capture{ajout formation.png}{Formulaire de création / modification d'une formation}
+\capture{ajout-formation.png}{Formulaire de création / modification d'une formation}
 
 \subsection{Sprint 3 -- Planification des sessions}
 
 Une session concrétise une formation à une date donnée. Elle précise les dates de début et de fin, les heures, le lieu, la salle, la capacité et les documents associés (CV du formateur, facture, bon de commande, contrat). L'administrateur y affecte un ou plusieurs \textbf{formateurs} et \textbf{participants} (relations plusieurs-à-plusieurs). Une session peut ensuite être clôturée, ce qui débloque la génération des certificats.
 
-\capture{liste sessions.png}{Liste et planification des sessions}
+\capture{liste-sessions.png}{Liste et planification des sessions}
 
 \subsection{Sprint 4 -- Inscriptions et paiements}
 
@@ -732,72 +773,7 @@ La plateforme émet des \textbf{notifications in-app} (nouvel inscrit, nouveau f
 
 \subsection{Sprint 10 -- Assistant d'intelligence artificielle}
 
-Le dernier sprint, sur lequel j'ai principalement travaillé, regroupe l'ensemble des fonctionnalités d'intelligence artificielle, détaillées à la section suivante.
-
-\section{Module d'intelligence artificielle}
-
-Le module d'intelligence artificielle de StegForma poursuit deux buts : \textbf{assister les utilisateurs} (réponses, résumés) et \textbf{exploiter le contenu réel des supports}. Il se compose de trois briques : l'assistant conversationnel, le moteur documentaire RAG et la génération assistée de textes.
-
-\subsection{Assistant conversationnel (chatbot à actions)}
-
-Le chatbot s'adapte au rôle de l'utilisateur. Pour un \textbf{participant} ou un \textbf{formateur}, il répond aux questions en s'appuyant sur un contexte extrait de la base (formations, sessions, inscriptions personnelles, évaluations). Pour un \textbf{administrateur}, il peut en outre \textbf{exécuter des actions} en langage naturel grâce à une étape de détection d'intention :
-
-\begin{itemize}
-    \item création d'une formation, d'une session, d'un participant ou d'un formateur ;
-    \item validation ou refus d'un paiement ;
-    \item suppression d'une formation, d'une session, d'un participant ou d'un formateur ;
-    \item désactivation d'un compte utilisateur.
-\end{itemize}
-
-La détection d'intention combine des expressions régulières et un appel au modèle de langage qui renvoie un objet JSON décrivant l'action et ses paramètres ; le service exécute ensuite l'opération correspondante et confirme le résultat à l'administrateur.
-
-\capture{chatbot.png}{Assistant conversationnel}
-
-\subsection{Moteur documentaire RAG}
-
-Le moteur RAG (Retrieval-Augmented Generation) permet de \textbf{résumer le contenu réel} des supports partagés dans une formation et de \textbf{répondre aux questions} des participants à partir de ces documents. Le principe général est illustré par la Figure~\ref{fig:rag} : les documents PDF sont découpés en fragments, vectorisés, puis les fragments les plus proches de la question sont injectés dans le prompt du modèle, qui produit une réponse sourcée.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[font=\small,node distance=0.7cm and 0.9cm,
-  box/.style={draw,rounded corners,fill=lightblue,minimum height=0.9cm,align=center,inner sep=4pt}]
-\node[box] (pdf) {PDF de session};
-\node[box,right=of pdf] (chunk) {Découpage en fragments\\(1200 car., chevauchement 150)};
-\node[box,right=of chunk] (emb) {Vectorisation\\(E5 multilingue)};
-\node[box,below=of emb] (sim) {Similarité cosinus\\(top-k, seuil 0,3)};
-\node[box,left=of sim] (prompt) {Prompt\\ (contexte + consignes)};
-\node[box,left=of prompt] (llm) {Modèle\\ (Ollama / Groq)};
-\node[box,below=of llm] (rep) {Réponse avec\\ citations + confiance};
-\draw[-{Latex}] (pdf)--(chunk); \draw[-{Latex}] (chunk)--(emb); \draw[-{Latex}] (emb)--(sim);
-\draw[-{Latex}] (sim)--(prompt); \draw[-{Latex}] (prompt)--(llm); \draw[-{Latex}] (llm)--(rep);
-\end{tikzpicture}
-\caption{Pipeline du moteur RAG de StegForma}
-\label{fig:rag}
-\end{figure}
-
-Les choix techniques du moteur RAG sont les suivants :
-\begin{itemize}
-    \item \textbf{Extraction} : le texte des PDF est extrait page par page (pdf-parse) puis découpé en fragments avec recouvrement pour ne pas couper les idées ;
-    \item \textbf{Vectorisation locale} : les fragments et la question sont transformés en vecteurs par un modèle \textbf{E5 multilingue} exécuté localement (ONNX, via \texttt{@xenova/transformers}), sans appel réseau ni coût ;
-    \item \textbf{Sélection} : les fragments sont classés par similarité cosinus ; les plus pertinents (top-k, seuil 0,3) sont retenus dans la limite d'un \textbf{budget de contexte} adapté à la fenêtre du modèle local ;
-    \item \textbf{Génération encadrée} : le modèle reçoit des consignes strictes -- répondre en français, ne se fonder que sur le contexte, citer les sources au format \texttt{(fichier.pdf, page N)} et déclarer explicitement l'absence d'information plutôt que d'inventer ;
-    \item \textbf{Sortie structurée} : la réponse est demandée au format JSON (\texttt{reponse}, \texttt{trouve}, \texttt{confiance}, \texttt{sources}), ce qui permet d'afficher des \textbf{citations} et un \textbf{niveau de confiance} ;
-    \item \textbf{Performances et robustesse} : mise en cache des fragments vectorisés (mémoire + disque), cache des résumés de formation (durée de vie 24~h, invalidé si les documents changent), \textbf{repli par mots-clés} si les embeddings sont indisponibles et \textbf{repli hors-ligne} restituant les extraits les plus pertinents si le modèle est injoignable.
-\end{itemize}
-
-L'accès au RAG est \textbf{contrôlé} : un participant ne peut interroger que les formations auxquelles il est inscrit (ou dans lesquelles il a été affecté), garantissant la confidentialité des supports.
-
-\capture{assistant rag.png}{Assistant IA contextuel d'une formation (résumé et questions)}
-
-\subsection{Génération assistée de textes}
-
-Le module IA produit également deux contenus rédactionnels :
-\begin{itemize}
-    \item le \textbf{résumé de session}, construit à partir de données structurées (taux de présence, notes moyennes, points forts, axes d'amélioration, commentaires) et destiné aux comptes-rendus officiels ;
-    \item le \textbf{texte du certificat}, généré au format JSON strict (titre, corps, mention d'assiduité, compétences) à partir de l'assiduité et de la note du participant.
-\end{itemize}
-
-Pour chacune de ces fonctions, un \textbf{texte de repli} déterministe est prévu : même si le modèle de langage est indisponible, l'utilisateur obtient toujours un résultat cohérent. Le choix du fournisseur est configurable : \textbf{modèle local} (Ollama, Gemma 3 4B) par défaut, ou \textbf{API cloud} (Groq) via une variable d'environnement. Les appels intègrent un mécanisme de \textbf{nouvel essai avec délai croissant} en cas de limitation de débit ou d'erreur serveur.
+Le dixième sprint, sur lequel j'ai principalement travaillé, regroupe les fonctionnalités d'intelligence artificielle : assistant conversationnel, moteur documentaire RAG, copilote de planification et génération assistée de textes. Leur conception détaillée, leurs choix techniques et leurs garde-fous sont présentés au chapitre 3.
 
 \section{Sécurité et contrôle d'accès}
 
@@ -813,7 +789,7 @@ Des \textbf{tests de charge} ont été réalisés avec l'outil \textbf{k6} afin 
 \addcontentsline{toc}{section}{Conclusion du chapitre 4}
 \hrulefill
 
-Ce chapitre a présenté les principales réalisations de la plateforme StegForma selon la méthodologie Scrum. L'application offre une interface complète de gestion des formations, des sessions, des inscriptions, des présences, des évaluations, des certificats et des documents signés, ainsi qu'un tableau de bord de pilotage. Elle intègre également un module d'intelligence artificielle combinant un assistant conversationnel capable d'actions, un moteur documentaire RAG avec citations et un générateur de textes, tout en assurant un fonctionnement dégradé robuste lorsque les services d'IA sont indisponibles.
+Ce chapitre a présenté les principales réalisations de la plateforme StegForma selon la méthodologie Scrum. L'application offre une interface complète de gestion des formations, des sessions, des inscriptions, des présences, des évaluations, des certificats et des documents signés, ainsi qu'un tableau de bord de pilotage. Le module d'intelligence artificielle, étudié au chapitre 3, combine un assistant conversationnel capable d'actions, un moteur documentaire RAG avec citations, un copilote de planification et un générateur de textes, avec un fonctionnement dégradé robuste lorsque les services d'IA sont indisponibles.
 
 % ############################################################
 % CONCLUSION GÉNÉRALE

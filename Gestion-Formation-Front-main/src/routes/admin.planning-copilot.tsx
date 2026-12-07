@@ -104,6 +104,21 @@ function AdminPlanningCopilot() {
     queryFn: () => getFormations(),
   });
 
+  const periodeDebut = form.watch("periodeDebut");
+  const periodeFin = form.watch("periodeFin");
+  const nbJoursSaisi = form.watch("nbJoursSouhaite");
+  const formationId = form.watch("formationId");
+
+  const formationSelectionnee = formations?.find((f) => f.id === formationId);
+  const nbJoursValue = Number(nbJoursSaisi);
+  const dureeRequise =
+    Number.isFinite(nbJoursValue) && nbJoursValue > 0
+      ? Math.trunc(nbJoursValue)
+      : (formationSelectionnee?.dureeEnJours ?? null);
+  const joursOuvres = countWorkingDays(periodeDebut, periodeFin);
+  const periodeInsuffisante =
+    joursOuvres !== null && dureeRequise !== null && joursOuvres < dureeRequise;
+
   const proposeMutation = useMutation({
     mutationFn: proposeSessionPlan,
     onSuccess: (data) => {
@@ -306,11 +321,23 @@ function AdminPlanningCopilot() {
                     )}
                   />
 
+                  {joursOuvres !== null && dureeRequise !== null && (
+                    <p
+                      className={`text-xs ${
+                        periodeInsuffisante ? "text-destructive" : "text-muted-foreground"
+                      }`}
+                    >
+                      {periodeInsuffisante
+                        ? `La période contient ${joursOuvres} jour${joursOuvres > 1 ? "s" : ""} ouvré${joursOuvres > 1 ? "s" : ""}, mais ${dureeRequise} jour${dureeRequise > 1 ? "s" : ""} ${dureeRequise > 1 ? "sont nécessaires" : "est nécessaire"}. Élargissez la période.`
+                        : `${joursOuvres} jour${joursOuvres > 1 ? "s" : ""} ouvré${joursOuvres > 1 ? "s" : ""} sur la période — suffisant pour ${dureeRequise} jour${dureeRequise > 1 ? "s" : ""}.`}
+                    </p>
+                  )}
+
                   <Button
                     type="submit"
                     variant="brand"
                     className="w-full"
-                    disabled={proposeMutation.isPending}
+                    disabled={proposeMutation.isPending || periodeInsuffisante}
                   >
                     {proposeMutation.isPending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -654,4 +681,19 @@ function DecisionCard({
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{justification}</p>
     </div>
   );
+}
+
+function countWorkingDays(debut: string, fin: string): number | null {
+  if (!debut || !fin) return null;
+  const start = new Date(`${debut}T00:00:00Z`);
+  const end = new Date(`${fin}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return null;
+  let count = 0;
+  const cursor = new Date(start);
+  while (cursor <= end) {
+    const day = cursor.getUTCDay();
+    if (day >= 1 && day <= 5) count += 1;
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return count;
 }

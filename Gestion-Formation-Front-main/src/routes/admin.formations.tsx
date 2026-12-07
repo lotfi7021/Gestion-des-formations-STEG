@@ -760,7 +760,7 @@ function AdminFormations() {
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-xs font-semibold tabular-nums text-foreground">
-                          {f.tarif ? `${Number(f.tarif).toLocaleString()} DT` : "—"}
+                          {f.tarif != null ? `${Number(f.tarif).toLocaleString()} DT` : "—"}
                         </p>
                         <p className="text-[10px] text-muted-foreground">HT</p>
                       </td>
@@ -898,7 +898,7 @@ function AdminFormations() {
                   </div>
                 </div>
 
-                {detailFormation.tarif > 0 && (
+                {detailFormation.tarif != null && (
                   <div className="flex items-center justify-between rounded-xl bg-primary px-4 py-3 text-primary-foreground">
                     <span className="text-xs font-semibold uppercase tracking-wider opacity-80">
                       Tarif catalogue HT

@@ -24,23 +24,14 @@ import { fr } from "date-fns/locale";
 import { addMonths, format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-
-/**
- * Palette de couleurs pour distinguer les sessions sur le calendrier :
- * chaque session reçoit une couleur différente (cycle sur la palette).
- */
-const SESSION_COLORS = [
-  { color: "#dc2626", bg: "rgba(220, 38, 38, 0.14)" }, // rouge
-  { color: "#2563eb", bg: "rgba(37, 99, 235, 0.14)" }, // bleu
-  { color: "#16a34a", bg: "rgba(22, 163, 74, 0.14)" }, // vert
-  { color: "#ea580c", bg: "rgba(234, 88, 12, 0.14)" }, // orange
-  { color: "#7c3aed", bg: "rgba(124, 58, 237, 0.14)" }, // violet
-  { color: "#0d9488", bg: "rgba(13, 148, 136, 0.14)" }, // sarcelle
-];
-
-function formatSessionTime(value: string | null | undefined, fallback: string | Date) {
-  return value ? value.slice(0, 5) : format(new Date(fallback), "HH:mm");
-}
+import {
+  SESSION_COLORS,
+  getSessionColor,
+  getSessionsForDate,
+  getNextSession,
+  getSessionFillRate,
+} from "@/lib/calendar-utils";
+import { formatSessionTime } from "@/lib/date-utils";
 
 export const Route = createFileRoute("/formateur/calendrier")({
   beforeLoad: () => {
@@ -66,31 +57,23 @@ function FormateurCalendrier() {
 
   const sessionsForSelectedDate = useMemo(() => {
     if (!sessions || !selectedDate) return [];
-    return sessions
-      .filter((s: Session) => {
-        const sd = new Date(s.dateDebut);
-        return (
-          sd.getFullYear() === selectedDate.getFullYear() &&
-          sd.getMonth() === selectedDate.getMonth() &&
-          sd.getDate() === selectedDate.getDate()
-        );
-      })
-      .sort(
-        (a: Session, b: Session) =>
-          new Date(a.dateDebut).getTime() - new Date(b.dateDebut).getTime(),
-      );
+    return getSessionsForDate(sessions, selectedDate);
   }, [sessions, selectedDate]);
 
+  const activeSessions = useMemo(
+    () => (sessions ?? []).filter((s: Session) => !s.isCancelled && !s.isCompleted),
+    [sessions],
+  );
+
   const upcomingSessions = useMemo(() => {
-    if (!sessions) return [];
     const now = new Date();
-    return sessions
-      .filter((s: Session) => new Date(s.dateDebut) > now && !s.isCancelled)
+    return activeSessions
+      .filter((s: Session) => new Date(s.dateDebut) > now)
       .sort(
         (a: Session, b: Session) =>
           new Date(a.dateDebut).getTime() - new Date(b.dateDebut).getTime(),
       );
-  }, [sessions]);
+  }, [activeSessions]);
 
   const nextSession = upcomingSessions[0];
   const daysUntilNext = nextSession
@@ -101,14 +84,16 @@ function FormateurCalendrier() {
     : 0;
 
   /**
-   * Map « clé jour (yyyy-mm-dd) » → couleurs des sessions qui couvrent ce jour.
-   * Utilisée pour afficher les pastilles dans les cases du calendrier.
+   * Map « clé jour (yyyy-mm-dd) » → pastilles des sessions qui couvrent ce jour.
+   * Les sessions terminées/annulées sont affichées en gris.
    */
   const daySessionsMap = useMemo(() => {
-    const map = new Map<string, string[]>();
+    const map = new Map<string, { color: string; muted: boolean }[]>();
     if (!sessions) return map;
+    const MUTED_COLOR = "#9ca3af";
     sessions.forEach((s: Session, idx: number) => {
-      const color = SESSION_COLORS[idx % SESSION_COLORS.length].color;
+      const muted = !!(s.isCompleted || s.isCancelled);
+      const color = muted ? MUTED_COLOR : SESSION_COLORS[idx % SESSION_COLORS.length].color;
       const start = new Date(s.dateDebut);
       const end = new Date(s.dateFin);
       const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
@@ -117,7 +102,7 @@ function FormateurCalendrier() {
       for (let i = 0; i < 60 && cur <= last; i++) {
         const key = `${cur.getFullYear()}-${cur.getMonth()}-${cur.getDate()}`;
         const dots = map.get(key) ?? [];
-        if (dots.length < 3) dots.push(color);
+        if (dots.length < 3) dots.push({ color, muted });
         map.set(key, dots);
         cur.setDate(cur.getDate() + 1);
       }
@@ -147,11 +132,12 @@ function FormateurCalendrier() {
           <span className="flex flex-col items-center gap-1 leading-none">
             <span>{day.date.getDate()}</span>
             <span className="flex h-1.5 items-center gap-[3px]">
-              {dots.map((color, i) => (
+              {dots.map((dot, i) => (
                 <span
                   key={i}
                   className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: modifiers.selected ? "#ffffff" : color }}
+                  style={{ backgroundColor: modifiers.selected ? "#ffffff" : dot.color }}
+                  title={dot.muted ? "Session terminée ou annulée" : undefined}
                 />
               ))}
             </span>
@@ -238,7 +224,7 @@ function FormateurCalendrier() {
             <div className="flex items-center justify-between gap-3 lg:justify-end">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-semibold text-primary">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                {sessions?.length ?? 0} sessions actives
+                {activeSessions.length} sessions actives
               </span>
               <Link
                 to="/formateur/dashboard"
@@ -315,21 +301,29 @@ function FormateurCalendrier() {
                     <span className="text-[10px] font-bold uppercase tracking-wider text-foreground">
                       Légende :
                     </span>
-                    {sessions.slice(0, SESSION_COLORS.length).map((s: Session, idx: number) => (
-                      <span
-                        key={s.id}
-                        className="flex max-w-full items-center gap-1.5 text-[11px] text-muted-foreground"
-                      >
+                    {sessions.slice(0, SESSION_COLORS.length).map((s: Session, idx: number) => {
+                      const muted = s.isCompleted || s.isCancelled;
+                      return (
                         <span
-                          className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{
-                            backgroundColor: SESSION_COLORS[idx % SESSION_COLORS.length].color,
-                          }}
-                          aria-hidden
-                        />
-                        <span className="truncate">{s.formation?.titre || "Session"}</span>
-                      </span>
-                    ))}
+                          key={s.id}
+                          className="flex max-w-full items-center gap-1.5 text-[11px] text-muted-foreground"
+                        >
+                          <span
+                            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor: muted
+                                ? "#9ca3af"
+                                : SESSION_COLORS[idx % SESSION_COLORS.length].color,
+                            }}
+                            aria-hidden
+                          />
+                          <span className="truncate">
+                            {s.formation?.titre || "Session"}
+                            {muted ? " (terminée)" : ""}
+                          </span>
+                        </span>
+                      );
+                    })}
                     {sessions.length > SESSION_COLORS.length && (
                       <span className="text-[11px] text-muted-foreground/70">
                         + {sessions.length - SESSION_COLORS.length} autre(s)

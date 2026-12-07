@@ -67,7 +67,7 @@ function ConnexionPage() {
               : "/catalogue",
       });
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, router]);
 
   if (isAuthenticated) return null;
 

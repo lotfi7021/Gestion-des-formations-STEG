@@ -324,7 +324,7 @@ Le corps doit :
     const rag = await this.ragService.buildContext(docs);
     if (!rag.context) {
       return {
-        text: "Aucun contenu exploitable dans les documents de cette formation (PDF illisible ou vide).",
+        text: "Aucun contenu exploitable dans les documents de cette formation (PDF/DOCX illisible ou vide).",
         isFallback: true,
         notFound: true,
         latencyMs: Date.now() - started,
@@ -336,12 +336,13 @@ Tu génères des résumés structurés et clairs de formations professionnelles 
 ${RAG_SYSTEM_RULES}
 
 Priorité des sources :
-- La source principale est le CONTENU des documents fourni dans la balise <documents>. Tu le décris
-tel qu'il est réellement écrit, même s'il ne correspond pas au titre de la formation.
+- La source UNIQUE du résumé est le CONTENU des documents fourni dans la balise <documents>.
 - Le titre et la fiche administrative ne décrivent PAS le contenu : ils servent seulement à
 introduire la formation. N'en déduis jamais le programme ni les objectifs pédagogiques.
-- Si les documents portent sur un autre sujet que le titre, résume leur contenu réel et signale
-brièvement la divergence.`;
+- Tu ne dois JAMAIS relier, transposer ou illustrer le contenu des documents avec le thème de la
+formation s'il n'en parle pas : pas d'analogies, pas de métaphores, pas de « ceci illustre une
+procédure… ». Si les documents sont hors-sujet, tu le signales et tu résumes uniquement leur
+contenu réel.`;
 
     // Noms des fichiers réellement fournis : le modèle doit citer uniquement ceux-là
     // (sinon il invente des noms de sources plausibles).
@@ -351,20 +352,29 @@ brièvement la divergence.`;
 ${rag.context}
 </documents>
 
-Rédige un résumé structuré du CONTENU RÉEL des documents ci-dessus, dans le cadre de la
-formation "${formation.titre}".
+Rédige un résumé du CONTENU RÉEL des documents ci-dessus.
 
-Consignes :
-- Décris ce que contiennent VRAIMENT les documents, même si le sujet diffère du titre.
-- Si le contenu ne correspond pas au titre, résume-le quand même puis signale la divergence
-  en une phrase, sans refuser de résumer.
-- Utilise la structure suivante si le document s'y prête (formation, support de cours).
-  Sinon, adapte les titres au contenu réel (par ex. pour un CV : Profil / Formation /
-  Compétences / Expérience) :
+Étape 1 — Cohérence document / formation :
+Détermine si les documents traitent réellement du sujet de la formation "${formation.titre}".
+
+CAS A — Les documents traitent bien de ce sujet (support de cours, programme, procédure…) :
+Structure :
 1. **Objectifs pédagogiques** — ce que le participant apprend, tel que décrit dans les documents
 2. **Points clés du contenu** — les thèmes, chapitres et concepts réellement traités
-3. **Compétences visées** — ce que le participant sera capable de faire à l'issue
+3. **Compétences visées** — ce que le participant sera capable de faire à l'issue, tel qu'écrit
 4. **Synthèse** — 2-3 phrases résumant l'essentiel des documents
+
+CAS B — Les documents ne traitent PAS de ce sujet (conte, récit, CV, document administratif…) :
+- Commence par cette ligne exacte : "⚠️ Les documents fournis ne correspondent pas au sujet de la formation « ${formation.titre} »."
+- Puis structure :
+1. **Nature des documents** — type réel et sujet réel du document
+2. **Résumé du contenu** — ce que contient ou raconte réellement le document
+3. **Synthèse** — 2-3 phrases
+
+Interdits du CAS B (très important) :
+- N'invente AUCUN objectif pédagogique ni compétence professionnelle.
+- Ne transpose PAS le document vers le thème de la formation : pas d'analogie, pas de comparaison,
+  pas de « comme l'illustre… ». Ne mentionne la formation que dans la ligne d'avertissement.
 
 Sources disponibles (les seules qui existent — n'en invente aucune autre) : ${sourcesDisponibles}
 Termine chaque phrase issue des documents par sa source ENTRE PARENTHÈSES, au format
@@ -450,6 +460,10 @@ Fiche administrative (contexte général UNIQUEMENT — ne pas en déduire le co
     // 2. Prompt structuré avec sortie JSON (citations + confiance)
     const systemPrompt = `Tu es un assistant pédagogique pour la formation "${formation.titre}" sur la plateforme StirForma.
 ${RAG_SYSTEM_RULES}
+
+Si les extraits ne correspondent pas au sujet de la formation ou ne contiennent pas la réponse,
+renvoie "trouve": false sans inventer et sans relier artificiellement le contenu au thème de la
+formation (pas d'analogie ni de métaphore).
 
 FORMAT DE SORTIE OBLIGATOIRE — renvoie UNIQUEMENT un objet JSON valide, sans texte avant ni après :
 {

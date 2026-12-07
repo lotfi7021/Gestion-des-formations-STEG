@@ -9,6 +9,11 @@ import {
 import type { Formation } from '../../entities/formation.entity';
 import { CandidatesService } from './context/candidates.service';
 import type { CandidateSet } from './context/candidates.service';
+import {
+  countWorkingDays,
+  earliestEndDate,
+  formatFrDate,
+} from './context/candidates.service';
 import { HistoryService } from './context/history.service';
 import type { HistoryStats } from './context/history.service';
 import { FORMATIONS_REPOSITORY } from './context/repositories.tokens';
@@ -60,7 +65,7 @@ export class PlanningCopilotService {
     }
     if (!candidats.creneaux.length) {
       throw new UnprocessableEntityException(
-        'La période sélectionnée ne contient pas assez de jours ouvrés pour la durée de la formation. Élargissez la période ou réduisez la durée souhaitée.',
+        this.noSlotMessage(debut, fin, dto.nbJoursSouhaite ?? formation.dureeEnJours ?? 1),
       );
     }
 
@@ -97,6 +102,20 @@ export class PlanningCopilotService {
       })),
       capaciteMax: candidats.capaciteMax,
     };
+  }
+
+  private noSlotMessage(debut: Date, fin: Date, duree: number): string {
+    const jours = countWorkingDays(debut, fin);
+    if (jours >= duree) {
+      return 'Aucun créneau ne peut être réservé sur cette période : les salles sont déjà occupées. Essayez une autre période ou modifiez la durée souhaitée.';
+    }
+    const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+    const finSuggestion = earliestEndDate(debut, duree);
+    const suggestion = finSuggestion
+      ? ` Élargissez la période jusqu'au ${formatFrDate(finSuggestion)} au moins, ou réduisez la durée souhaitée.`
+      : ' Réduisez la durée souhaitée.';
+    const besoin = duree > 1 ? `${duree} jours sont nécessaires` : '1 jour est nécessaire';
+    return `La période du ${formatFrDate(debut)} au ${formatFrDate(fin)} contient ${pluriel(jours, 'jour')} ouvré${jours > 1 ? 's' : ''} (lundi à vendredi), mais ${besoin}.${suggestion}`;
   }
 
   private toRagPayload(

@@ -101,24 +101,24 @@ function AdminEvaluationsPage() {
       }),
   });
 
-  const avg = (vals: (number | string | undefined | null)[]) => {
-    const nums = vals
-      .filter((v) => v != null)
-      .map((v) => Number(v))
-      .filter((v) => Number.isFinite(v));
-    return nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : "—";
-  };
-
-  const avgSection = (fields: string[]) => {
-    if (!evaluations) return "—";
-    const vals = evaluations.flatMap((e) =>
-      fields.map((f) => (e as unknown as Record<string, number | undefined>)[f]),
-    );
-    return avg(vals);
-  };
-
   const stats = useMemo(() => {
     if (!evaluations) return null;
+
+    const avg = (vals: (number | string | undefined | null)[]) => {
+      const nums = vals
+        .filter((v) => v != null)
+        .map((v) => Number(v))
+        .filter((v) => Number.isFinite(v));
+      return nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : "—";
+    };
+
+    const avgSection = (fields: string[]) => {
+      const vals = evaluations.flatMap((e) =>
+        fields.map((f) => (e as unknown as Record<string, number | undefined>)[f]),
+      );
+      return avg(vals);
+    };
+
     const total = evaluations.length;
     const n4 = evaluations.filter((e) => e.note >= 4).length;
     const recommends = evaluations.filter((e) => e.recommande).length;

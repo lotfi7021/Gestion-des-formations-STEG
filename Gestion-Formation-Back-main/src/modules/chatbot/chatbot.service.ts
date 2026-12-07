@@ -15,7 +15,7 @@ import { MailService } from '../mail/mail.service';
 
 interface ActionIntent {
   type: 'action';
-  action: 'add_formation' | 'add_session' | 'add_participant' | 'add_formateur' | 'confirm_payment' | 'refuse_payment' | 'delete_formation' | 'delete_session' | 'delete_participant' | 'delete_formateur' | 'deactivate_user';
+  action: 'add_formation' | 'add_session' | 'add_participant' | 'add_formateur' | 'confirm_payment' | 'refuse_payment' | 'delete_formation' | 'delete_session' | 'delete_all_sessions' | 'delete_participant' | 'delete_formateur' | 'deactivate_user';
   parameters: Record<string, any>;
 }
 
@@ -277,8 +277,12 @@ export class ChatbotService {
 
     const roleLabel = { admin: 'Administrateur', formateur: 'Formateur', participant: 'Participant' }[role] || 'Utilisateur';
 
+    const adminAbilities = role === 'admin'
+      ? `\nTu disposes des droits d'écriture de l'administration : tu peux ajouter ou supprimer des formations, sessions, participants et formateurs, valider ou refuser des paiements, désactiver un compte et supprimer toutes les sessions. Ne réponds jamais que tu es en lecture seule. Si une demande d'action n'a pas pu être exécutée, indique la formulation exacte à utiliser.`
+      : '';
+
     const systemPrompt = `Tu es un assistant chatbot pour la plateforme steg_form (gestion de formations de la STEG - Société Tunisienne de l'Électricité et du Gaz).
-L'utilisateur est un ${roleLabel}.
+L'utilisateur est un ${roleLabel}.${adminAbilities}
 Tu disposes des données suivantes extraites de la base de données:
 
 ${context}
@@ -351,6 +355,7 @@ Utilise des émojis avec parcimonie.`;
         case 'refuse_payment': return await this.refusePayment(intent.parameters);
         case 'delete_formation': return await this.deleteFormation(intent.parameters);
         case 'delete_session': return await this.deleteSession(intent.parameters);
+        case 'delete_all_sessions': return await this.deleteAllSessions(intent.parameters);
         case 'delete_participant': return await this.deleteParticipant(intent.parameters);
         case 'delete_formateur': return await this.deleteFormateur(intent.parameters);
         case 'deactivate_user': return await this.deactivateUser(intent.parameters);
@@ -363,17 +368,24 @@ Utilise des émojis avec parcimonie.`;
 
   private async detectIntent(question: string): Promise<ActionIntent | { type: 'question' } | null> {
     const q = question.toLowerCase().trim();
+    const tokens = new Set(normalizeWords(q));
+    const hasWord = (...forms: string[]) =>
+      forms.some((form) => tokens.has(normalizeWords(form)[0]));
 
-    const hasRefuse = /(?:refuse?|rejette?|annule?|refuse)/i.test(q);
+    const hasRefuse = /(?:refuse?|rejette?|annule?)/i.test(q);
     const hasConfirm = /(?:confirme?|valide?|accepte?)/i.test(q);
     const hasAdd = /(?:ajoute?|cr[ée]e?|nouve(?:au|lle)|inscrire?)/i.test(q);
-    const hasDelete = /(?:supprime?|efface?|retire?|enl[èe]ve?)/i.test(q);
-    const hasDeactivate = /(?:d[ée]sactive?|bloque?|d[ée]sactive)/i.test(q);
+    const hasDelete = /(?:supprime?|suppress|efface?|retire?|enl[èe]ve?)/i.test(q);
+    const hasDeactivate = /(?:d[ée]sactive?|bloque?)/i.test(q);
 
-    const hasFormation = /\bformation\b/i.test(q);
-    const hasSession = /\bsession\b/i.test(q);
-    const hasParticipant = /\bparticipant\b/i.test(q);
-    const hasFormateur = /\bformateur\b/i.test(q);
+    const hasFormation = hasWord('formation', 'formations');
+    const hasSession = hasWord('session', 'sessions');
+    const hasParticipant = hasWord('participant', 'participants');
+    const hasFormateur = hasWord('formateur', 'formateurs');
+
+    if (hasDelete && hasSession && hasWord('tous', 'toutes', 'tout', 'toute')) {
+      return { type: 'action', action: 'delete_all_sessions', parameters: { confirme: hasConfirm } };
+    }
 
     if (hasRefuse) return this.extractParams(question, 'refuse_payment');
     if (hasConfirm) return this.extractParams(question, 'confirm_payment');
@@ -743,9 +755,58 @@ Si action: {"type": "action", "action": "nom_action", "parameters": {"champ": "v
         });
       }
     }
-    if (!session) throw new Error('Session non trouvée.');
-    await this.sessionRepo.remove(session);
-    return `Session du ${new Date(session.dateDebut).toLocaleDateString('fr-FR')} pour "${session.formation?.titre}" supprimée.`;
+    if (!session) {
+      if (!params.id && !params.formationTitre && !params.dateDebut) {
+        const sessions = await this.sessionRepo.find({
+          relations: { formation: true },
+          order: { dateDebut: 'ASC' },
+          take: 10,
+        });
+        if (!sessions.length) return 'Aucune session à supprimer.';
+        const liste = sessions
+          .map((s) => `- ${new Date(s.dateDebut).toLocaleDateString('fr-FR')} → ${s.formation?.titre ?? 'formation inconnue'}`)
+          .join('\n');
+        return `Précisez la session à supprimer (date ou formation). Sessions disponibles :\n${liste}\nPour tout supprimer, écrivez : « supprimer toutes les sessions ».`;
+      }
+      throw new Error('Session non trouvée.');
+    }
+    await this.removeSessions([session.id]);
+    return `Session du ${new Date(session.dateDebut).toLocaleDateString('fr-FR')} pour "${session.formation?.titre}" supprimée, ainsi que les inscriptions, présences, évaluations, certificats et documents associés.`;
+  }
+
+  private async deleteAllSessions(params: Record<string, any>): Promise<string> {
+    const sessions = await this.sessionRepo.find({ select: { id: true } });
+    if (!sessions.length) return 'Aucune session à supprimer.';
+
+    if (!params.confirme) {
+      return `⚠️ Cette action supprimera définitivement ${sessions.length} session(s), ainsi que les inscriptions, présences, évaluations, certificats et documents liés. Pour confirmer, répondez : « confirmer la suppression de toutes les sessions ».`;
+    }
+
+    const ids = sessions.map((session) => session.id);
+    await this.removeSessions(ids);
+    return `${ids.length} session(s) supprimée(s) avec succès, ainsi que les inscriptions, présences, évaluations, certificats et documents associés.`;
+  }
+
+  private async removeSessions(ids: string[]): Promise<void> {
+    await this.sessionRepo.manager.transaction(async (manager) => {
+      const removeWhere = (table: string, column: string) =>
+        manager
+          .createQueryBuilder()
+          .delete()
+          .from(table)
+          .where(`${column} IN (:...ids)`, { ids })
+          .execute();
+
+      await removeWhere('documents_signes', 'sessionId');
+      await removeWhere('certificates', 'sessionId');
+      await removeWhere('evaluations', 'sessionId');
+      await removeWhere('presences', 'sessionId');
+      await removeWhere('session_documents', 'sessionId');
+      await removeWhere('inscriptions', 'sessionId');
+      await removeWhere('session_participants', 'session_id');
+      await removeWhere('session_formateurs', 'session_id');
+      await removeWhere('sessions', 'id');
+    });
   }
 
   private async findUserByParams(params: Record<string, any>, role?: UserRole): Promise<User | null> {
@@ -805,4 +866,14 @@ Si action: {"type": "action", "action": "nom_action", "parameters": {"champ": "v
     if (v.includes('cycle')) return FormationType.CYCLE;
     return null;
   }
+}
+
+function normalizeWords(text: string): string[] {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean)
+    .map((word) => word.replace(/(.)\1+/g, '$1'));
 }
