@@ -15,7 +15,6 @@ import { Entreprise } from './entreprise.entity';
 import { Session } from './session.entity';
 import { Evaluation } from './evaluation.entity';
 import { Certificate } from './certificate.entity';
-import { Presence } from './presence.entity';
 import { Notification } from './notification.entity';
 
 @Entity('users')
@@ -98,9 +97,6 @@ export class User {
   modeleCnfcppUrl: string;
 
   @Column({ type: 'varchar', length: 500, nullable: true })
-  feuillePresenceUrl: string;
-
-  @Column({ type: 'varchar', length: 500, nullable: true })
   attestationUrl: string;
 
   @Column({ type: 'varchar', length: 500, nullable: true })
@@ -127,9 +123,6 @@ export class User {
 
   @OneToMany(() => Certificate, (certificate) => certificate.user)
   certificats: Certificate[];
-
-  @OneToMany(() => Presence, (presence) => presence.user)
-  presences: Presence[];
 
   @OneToMany(() => Notification, (notification) => notification.user)
   notifications: Notification[];

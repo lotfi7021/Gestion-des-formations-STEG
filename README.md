@@ -1,6 +1,6 @@
 # steg_form — Gestion des Formations STEG Bizerte
 
-Plateforme complète de gestion des formations professionnelles du **Centre de Formation Bizerte (STEG)** : catalogue public, inscriptions et paiements, planning des sessions, présences, évaluations, certificats, documents signés, pointage QR, assistant IA et espace d'administration.
+Plateforme complète de gestion des formations professionnelles du **Centre de Formation Bizerte (STEG)** : catalogue public, inscriptions et paiements, planning des sessions, évaluations, certificats, documents signés, assistant IA et espace d'administration.
 
 Le dépôt est un **monorepo** composé de trois applications :
 
@@ -48,7 +48,7 @@ Le dépôt est un **monorepo** composé de trois applications :
 - Catalogue et inscription aux sessions.
 - `Mes formations` : suivi des inscriptions et paiements.
 - Calendrier personnel des sessions (vue mensuelle, pastilles, détail par jour).
-- Pointage par QR code, évaluation de session, téléchargement des certificats.
+- Évaluation de session, téléchargement des certificats.
 - Profil, photo, changement de mot de passe.
 
 ### Formateur
@@ -61,7 +61,7 @@ Le dépôt est un **monorepo** composé de trois applications :
 - CRUD formations, sessions, participants, formateurs, entreprises.
 - Validation des inscriptions et suivi des paiements.
 - Évaluations, documents signés, approbation des nouveaux comptes.
-- Génération d'attestations, convocations, pointage QR, paramètres.
+- Génération d'attestations, convocations, paramètres.
 - **Copilote de planification** (`/admin/planning-copilot`) : à partir d'une formation et d'une période, l'IA propose un formateur, un créneau, une capacité et un programme jour par jour, avec justifications chiffrées, alternatives, risques et sources. Rien n'est créé automatiquement : l'admin ajuste puis valide la création de la session.
 
 ---
@@ -275,7 +275,7 @@ Créés par `src/seed/seed.service.ts` (uniquement hors production) :
 | Formateur | `lotfimakhlouf2000@gmail.com` | variable `SEED_FORMATEUR_PASSWORD` |
 | Participant | `lotfimaklouf6000@gmail.com` | variable `SEED_PARTICIPANT_PASSWORD` |
 
-Le seed crée également : une entreprise, un catalogue de formations (habilitation électrique, sécurité incendie, HSE…), des sessions, des participants, des évaluations et des notifications. Pour le copilote, il ajoute cinq formateurs aux notes et spécialités différenciées (dont deux profils habilitations/QHSE libres pour les démonstrations), des sessions passées (6 à 8 mois d'historique), des présences et des évaluations avec commentaires en français. Le seed reste idempotent (marqueur `Session de démonstration`) et ne dépend pas du service RAG.
+Le seed crée également : une entreprise, un catalogue de formations (habilitation électrique, sécurité incendie, HSE…), des sessions, des participants, des évaluations et des notifications. Pour le copilote, il ajoute cinq formateurs aux notes et spécialités différenciées (dont deux profils habilitations/QHSE libres pour les démonstrations), des sessions passées (6 à 8 mois d'historique) et des évaluations avec commentaires en français. Le seed reste idempotent (marqueur `Session de démonstration`) et ne dépend pas du service RAG.
 
 ---
 
@@ -287,7 +287,7 @@ Le seed crée également : une entreprise, un catalogue de formations (habilitat
 |---|---|
 | `admin` | Back-office `/admin/*` |
 | `formateur` | `/formateur/dashboard`, `/formateur/calendrier` |
-| `participant` | `/participant/calendrier`, `/check-in/:token` |
+| `participant` | `/participant/calendrier` |
 
 ### Fonctionnement
 
@@ -312,18 +312,17 @@ Préfixe global : **`/api`**. Toutes les routes ci-dessous sont relatives à ce 
 |---|---|
 | `auth` | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `GET · PATCH /auth/profile`, `POST /auth/change-password`, `GET /auth/pending-users`, `PATCH /auth/approve/:id`, `DELETE /auth/reject/:id`, `POST /auth/logout`, `POST /auth/upload-avatar` |
 | `formation` | `GET · POST /formations`, `GET · PATCH · DELETE /formations/:id`, `GET /formations/:id/ai-summary`, `POST /formations/:id/ai-ask`, `POST /formations/:id/upload`, `POST /formations/:id/upload-image`, `DELETE /formations/:id/supports/:index` |
-| `session` | `GET · POST /sessions`, `GET /sessions/mine`, `GET · PATCH · DELETE /sessions/:id`, `POST /sessions/:id/enroll`, `GET /sessions/:id/presence-list`, `POST /sessions/:id/summary` |
+| `session` | `GET · POST /sessions`, `GET /sessions/mine`, `GET · PATCH · DELETE /sessions/:id`, `POST /sessions/:id/enroll`, `POST /sessions/:id/summary` |
 | `inscription` | `GET /inscriptions/pending`, `GET /inscriptions/confirmed`, `GET /inscriptions/mine`, `POST /inscriptions/admin`, `PATCH /inscriptions/:id/confirm-payment`, `DELETE /inscriptions/:id/reject` |
 | `user` | `GET · POST /users`, `GET /users/participants`, `POST /users/participants`, `GET · PATCH · DELETE /users/:id` |
 | `formateur` | `GET · POST /formateurs`, `GET · PATCH · DELETE /formateurs/:id`, `POST /formateurs/:id/upload-document/:type` |
 | `entreprise` | CRUD `/entreprises` |
-| `presence` | `GET · POST /presences`, `GET /presences/session/:sessionId`, `GET · PATCH · DELETE /presences/:id` |
 | `evaluation` | CRUD `/evaluations` |
 | `certificate` | `GET /certificates`, `GET /certificates/mine`, `GET /certificates/:id`, `GET /certificates/:id/download`, `POST /certificates/generate/:sessionId`, `POST /certificates/regenerate/:id`, `POST /certificates/:id/generate-text`, `PATCH · DELETE /certificates/:id` |
 | `notification` | `GET · POST /notifications`, `GET /notifications/user/:userId`, `PATCH /notifications/:id/read`, `DELETE /notifications/:id` |
 | `session-document` | `POST /sessions/:sessionId/documents/upload`, `GET /sessions/:sessionId/documents`, `GET /sessions/:sessionId/documents/:id/download`, `DELETE /sessions/:sessionId/documents/:id` |
 | `signature` | `POST /signatures`, `GET /signatures/mine`, `GET /signatures/latest`, `GET /signatures/all`, `PATCH /signatures/:id/verify`, `POST /signatures/generate-convention/:sessionId/:participantId`, `POST /signatures/generate-contrat/:sessionId/:formateurId`, `GET /signatures/documents`, `GET /signatures/documents/mine`, `GET /signatures/documents/session/:sessionId`, `GET /signatures/documents/:id`, `GET /signatures/documents/:id/download` |
-| `checkin` | `GET · POST /check-in/:token`, `GET /sessions/:id/check-in`, `POST /sessions/:id/convocation` |
+| `convocation` | `POST /sessions/:id/convocation` |
 | `chatbot` | `POST /chatbot/ask` |
 | `ai` | Résumés et Q&A (via les routes formations/sessions) |
 | `planning-copilot` | `POST /planning-copilot/propose` (admin) — proposition de session argumentée |
@@ -364,12 +363,11 @@ Entités TypeORM (`src/entities/`), ID UUID :
 | `User` | Compte (admin / formateur / participant) : credentials, profil, spécialités, disponibilités, documents | ↔ `Entreprise`, sessions (participant/formateur), certificats, notifications |
 | `Entreprise` | Société / direction STEG | 1→N `User` |
 | `Formation` | Catalogue : titre, objectifs, programme, tarif, type, durée, supports, image | 1→N `Session`, `Certificate`, évaluations |
-| `Session` | Occurrence planifiée : dates, horaires, lieu/salle, capacité, formateurs, participants, `checkInToken` | N→1 `Formation`, N↔N `User`, 1→N `Inscription`, `Presence`, `SessionDocument` |
+| `Session` | Occurrence planifiée : dates, horaires, lieu/salle, capacité, formateurs, participants | N→1 `Formation`, N↔N `User`, 1→N `Inscription`, `SessionDocument` |
 | `Inscription` | Inscription d'un participant à une session + statut de paiement | N→1 `User`, `Session` |
-| `Presence` | Présence quotidienne (formation / cantine), retards, justification | N→1 `Session`, `User` |
 | `Evaluation` | Notes détaillées (contenu, pédagogie, supports, organisation…) + commentaire | N→1 `Session`, `User` |
 | `Certificate` | Attestation : numéro, dates, QR code, signature, URL PDF, statut | N→1 `User`, `Formation`, `Session` |
-| `Notification` | Messages in-app typés (rappel, planning, signature, pointage…) | N→1 `User` |
+| `Notification` | Messages in-app typés (rappel, planning, signature…) | N→1 `User` |
 | `SessionDocument` | Documents d'une session (convocation, attestation…) | N→1 `Session` |
 | `Signature` | Signature manuscrite (data URL) d'un utilisateur | N→1 `User` |
 | `DocumentSigne` | Document multi-signataires (participant / admin / formateur) avec métadonnées | N→1 `Session`, `User` |
@@ -379,9 +377,8 @@ Entités TypeORM (`src/entities/`), ID UUID :
 - `UserRole` : `admin`, `participant`, `formateur`
 - `FormationType` : `intra`, `inter`, `catalogue`, `cycle`
 - `StatutPaiement` : `en_attente`, `paye`, `refuse`
-- `PresenceStatus` : `present`, `absent`, `retard`, `excuse`
 - `CertificateStatus` : `emis`, `envoye`, `telecharge`
-- `NotificationType` : rappels, changements de planning, alertes, signatures, pointage…
+- `NotificationType` : rappels, changements de planning, alertes, signatures…
 
 ---
 
@@ -406,11 +403,10 @@ Entités TypeORM (`src/entities/`), ID UUID :
 | `/mes-formations` | Inscriptions du participant | connecté |
 | `/profil` | Profil, mot de passe, avatar | connecté |
 | `/evaluation/$sessionId` | Formulaire d'évaluation | connecté |
-| `/check-in/$token` | Pointage QR d'une session | participant |
 
 ### 11.2 Couche données
 
-- `src/lib/api/` : un fichier par domaine (`formations`, `sessions`, `inscriptions`, `users`, `formateurs`, `evaluations`, `certificates`, `notifications`, `signatures`, `session-documents`, `checkin`, `ai`, `planning-copilot`, `auth`) + `client.ts` (fetch, JWT, refresh, `ApiError`) et `types.ts`.
+- `src/lib/api/` : un fichier par domaine (`formations`, `sessions`, `inscriptions`, `users`, `formateurs`, `evaluations`, `certificates`, `notifications`, `signatures`, `session-documents`, `ai`, `planning-copilot`, `auth`) + `client.ts` (fetch, JWT, refresh, `ApiError`) et `types.ts`.
 - Clés de requête centralisées dans `src/lib/api/query-keys.ts` (`queryKeys.*`), jamais de tableaux littéraux.
 - Erreurs normalisées par `getErrorMessage(err, fallback)` (`src/lib/api/errors.ts`).
 - Formulaires : `react-hook-form` + `zodResolver` avec les schémas de `src/lib/validations.ts` et les composants de `src/components/ui/form.tsx`.
@@ -455,7 +451,7 @@ Tokens définis dans `src/styles.css` (Tailwind CSS v4, OKLCH) :
 | Service | Description |
 |---|---|
 | **Certificats PDF** | Génération PDF (pdfkit) + QR code d'authentification, texte assisté par IA |
-| **Convocations & pointage QR** | Chaque session possède un `checkInToken` ; le QR ouvre `/check-in/:token` qui marque la présence |
+| **Convocations** | Envoi d'un email avec fichier `.ics` à tous les participants d'une session |
 | **Documents signés** | Conventions / contrats générés, signature manuscrite (canvas), statut par signataire |
 | **Emails** | Notifications transactionnelles via SMTP ; fallback logs si SMTP absent |
 | **Notifications in-app** | Types métier (rappel session, changement planning, signature demandée…) |

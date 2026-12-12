@@ -209,7 +209,7 @@ function AdminDocuments() {
   return (
     <AdminShell
       title="Documents & signatures électroniques"
-      subtitle="Coffre numérique du CFP Bizerte : conventions, contrats formateurs, feuilles d'émargement et certificats archivés avec signature vérifiée."
+      subtitle="Coffre numérique du CFP Bizerte : conventions, contrats formateurs et certificats archivés avec signature vérifiée."
       actions={
         <div className="flex gap-2">
           <SignatureModal
@@ -477,7 +477,7 @@ function AdminDocuments() {
                 </p>
                 <p className="text-xs">
                   {docCount === 0
-                    ? "Générez une convention, un contrat ou une feuille d'émargement"
+                    ? "Générez une convention ou un contrat formateur"
                     : "Ajustez la recherche ou le filtre de type."}
                 </p>
               </div>

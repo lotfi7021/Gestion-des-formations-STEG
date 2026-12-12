@@ -2,7 +2,6 @@ export * from './user.entity';
 export * from './entreprise.entity';
 export * from './formation.entity';
 export * from './session.entity';
-export * from './presence.entity';
 export * from './certificate.entity';
 export * from './notification.entity';
 export * from './evaluation.entity';

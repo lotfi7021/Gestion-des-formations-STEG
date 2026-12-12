@@ -9,14 +9,12 @@ import { Entreprise } from './entities/entreprise.entity';
 import { Formation } from './entities/formation.entity';
 import { Session } from './entities/session.entity';
 import { Inscription } from './entities/inscription.entity';
-import { Presence } from './entities/presence.entity';
 import { Evaluation } from './entities/evaluation.entity';
 import { SeedService } from './seed/seed.service';
 import { FormationModule } from './modules/formation/formation.module';
 import { SessionModule } from './modules/session/session.module';
 import { UserModule } from './modules/user/user.module';
 import { EntrepriseModule } from './modules/entreprise/entreprise.module';
-import { PresenceModule } from './modules/presence/presence.module';
 import { CertificateModule } from './modules/certificate/certificate.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { EvaluationModule } from './modules/evaluation/evaluation.module';
@@ -28,20 +26,19 @@ import { SessionDocumentModule } from './modules/session-document/session-docume
 import { ChatbotModule } from './modules/chatbot/chatbot.module';
 import { SignatureModule } from './modules/signature/signature.module';
 import { AiModule } from './modules/ai/ai.module';
-import { CheckinModule } from './modules/checkin/checkin.module';
+import { ConvocationModule } from './modules/convocation/convocation.module';
 import { PlanningCopilotModule } from './modules/planning-copilot/planning-copilot.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot(typeOrmConfig),
-    TypeOrmModule.forFeature([User, Entreprise, Formation, Session, Inscription, Presence, Evaluation]),
+    TypeOrmModule.forFeature([User, Entreprise, Formation, Session, Inscription, Evaluation]),
     FormationModule,
     SessionModule,
     UserModule,
     FormateurModule,
     EntrepriseModule,
-    PresenceModule,
     CertificateModule,
     NotificationModule,
     EvaluationModule,
@@ -52,7 +49,7 @@ import { PlanningCopilotModule } from './modules/planning-copilot/planning-copil
     ChatbotModule,
     SignatureModule,
     AiModule,
-    CheckinModule,
+    ConvocationModule,
     PlanningCopilotModule,
   ],
   controllers: [AppController],

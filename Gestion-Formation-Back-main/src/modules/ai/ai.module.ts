@@ -3,7 +3,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { Session } from '../../entities/session.entity';
 import { Certificate } from '../../entities/certificate.entity';
-import { Presence } from '../../entities/presence.entity';
 import { Evaluation } from '../../entities/evaluation.entity';
 import { SessionDocument } from '../../entities/session-document.entity';
 import { Inscription } from '../../entities/inscription.entity';
@@ -20,7 +19,6 @@ import { EmbeddingsService } from './rag/embeddings.service';
     TypeOrmModule.forFeature([
       Session,
       Certificate,
-      Presence,
       Evaluation,
       SessionDocument,
       Inscription,

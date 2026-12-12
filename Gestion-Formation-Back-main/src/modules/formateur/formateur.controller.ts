@@ -47,7 +47,6 @@ export class FormateurController {
     cv: 'cvUrl',
     programme: 'programmeUrl',
     'modele-cnfcpp': 'modeleCnfcppUrl',
-    'feuille-presence': 'feuillePresenceUrl',
     attestation: 'attestationUrl',
   };
 

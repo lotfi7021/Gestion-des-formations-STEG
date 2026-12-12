@@ -80,7 +80,7 @@ export function CertificateTextDialog({ open, sessionId, onClose }: CertificateT
         <div className="space-y-4 py-2">
           <p className="text-sm text-muted-foreground">
             Sélectionnez un certificat déjà généré pour cette session. Claude rédigera un texte
-            personnalisé basé sur la formation, le taux d'assiduité et les évaluations.
+            personnalisé basé sur la formation et les évaluations.
           </p>
 
           <div className="space-y-1.5">

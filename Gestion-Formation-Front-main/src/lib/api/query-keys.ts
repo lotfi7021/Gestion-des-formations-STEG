@@ -37,7 +37,5 @@ export const queryKeys = {
   certificates: ["certificates"] as const,
 
   sessionDocuments: (sessionId: string) => ["session-documents", sessionId] as const,
-  sessionCheckIn: (sessionId: string) => ["session-check-in", sessionId] as const,
-  checkIn: (token: string) => ["check-in", token] as const,
   notifications: ["notifications"] as const,
 } as const;

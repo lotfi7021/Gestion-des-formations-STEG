@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, FindOptionsWhere } from 'typeorm';
-import PDFDocument from 'pdfkit';
 import { Session } from '../../entities/session.entity';
 import { Formation } from '../../entities/formation.entity';
 import { User } from '../../entities/user.entity';
@@ -115,7 +114,7 @@ export class SessionService {
   async findOne(id: string): Promise<Session> {
     const session = await this.sessionRepository.findOne({
       where: { id },
-      relations: { formation: true, participants: true, formateurs: true, presences: true, evaluations: true },
+      relations: { formation: true, participants: true, formateurs: true, evaluations: true },
     });
     if (!session) throw new NotFoundException(`Session #${id} introuvable`);
     return session;
@@ -168,104 +167,12 @@ export class SessionService {
     return sessions;
   }
 
-  async generatePresenceList(id: string): Promise<{ buffer: Buffer; titre: string }> {
-    const session = await this.sessionRepository.findOne({
-      where: { id },
-      relations: { formation: true, participants: true, formateurs: true },
-    });
-    if (!session) throw new NotFoundException(`Session #${id} introuvable`);
-
-    const doc = new PDFDocument({ margin: 40, size: 'A4' });
-    const buffers: Buffer[] = [];
-    doc.on('data', (chunk) => buffers.push(chunk));
-
-    const formatDate = (d: Date) =>
-      d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    const formatTime = (d: Date) =>
-      d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-
-    const titre = session.formation?.titre || 'Formation';
-    const dateStr = `${formatDate(new Date(session.dateDebut))} — ${formatDate(new Date(session.dateFin))}`;
-    const heureStr = `${formatTime(new Date(session.dateDebut))} — ${formatTime(new Date(session.dateFin))}`;
-
-    doc.fontSize(18).font('Helvetica-Bold').text('Feuille de présence', { align: 'center' });
-    doc.moveDown(0.5);
-    doc.fontSize(12).font('Helvetica').text(titre, { align: 'center' });
-    doc.moveDown(0.3);
-    doc.fontSize(10).fillColor('#666').text(`${dateStr} | ${heureStr}`, { align: 'center' });
-    if (session.lieu) doc.text(`Lieu : ${session.lieu}`, { align: 'center' });
-    doc.fillColor('#000');
-    doc.moveDown(1);
-
-    const formateurs = session.formateurs || [];
-    if (formateurs.length > 0) {
-      doc.fontSize(10).font('Helvetica-Bold').text(`Formateur(s) : ${formateurs.map((f) => `${f.prenom} ${f.nom}`).join(', ')}`);
-      doc.moveDown(0.5);
-    }
-
-    const allParticipants: { nom: string; prenom: string; identifiant?: string }[] = [
-      ...(session.participants || []).map((p) => ({
-        nom: p.nom,
-        prenom: p.prenom,
-        identifiant: p.identifiant,
-      })),
-    ];
-
-    if (allParticipants.length === 0) {
-      doc.fontSize(11).fillColor('#999').text('Aucun participant inscrit.');
-      doc.fillColor('#000');
-    } else {
-      const tableTop = doc.y;
-      const colX = [40, 120, 200, 300, 380];
-      const colW = [70, 70, 90, 70, 100];
-      const headers = ['N°', 'Nom', 'Prénom', 'Identifiant', 'Signature'];
-
-      doc.fontSize(9).font('Helvetica-Bold');
-      headers.forEach((h, i) => doc.text(h, colX[i], tableTop, { width: colW[i], align: 'left' }));
-
-      doc.moveDown(0.3);
-      let rowY = doc.y;
-
-      doc.fontSize(9).font('Helvetica');
-      allParticipants.forEach((p, idx) => {
-        const cells = [String(idx + 1), p.nom, p.prenom, p.identifiant || '—', ''];
-        const lineY = rowY;
-
-        cells.forEach((c, i) => {
-          doc.text(c, colX[i], lineY, { width: colW[i], align: 'left' });
-        });
-
-        doc.moveTo(40, lineY + 14).lineTo(540, lineY + 14).strokeColor('#ddd').stroke();
-        doc.strokeColor('#000');
-        rowY += 20;
-
-        if (rowY > 750) {
-          doc.addPage();
-          rowY = 40;
-        }
-      });
-
-      doc.y = rowY + 10;
-    }
-
-    doc.moveDown(1);
-    doc.fontSize(9).fillColor('#666').text(
-      `Généré le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`,
-      { align: 'right' },
-    );
-
-    doc.end();
-    return new Promise((resolve) => {
-      doc.on('end', () => resolve({ buffer: Buffer.concat(buffers), titre }));
-    });
-  }
-
   async remove(id: string): Promise<void> {
     const em = this.sessionRepository.manager;
     await em.transaction(async (tx) => {
       const session = await tx.findOne(Session, {
         where: { id },
-        relations: { presences: true, certificats: true, evaluations: true, documents: true },
+        relations: { certificats: true, evaluations: true, documents: true },
       });
       if (!session) throw new NotFoundException(`Session #${id} introuvable`);
 
@@ -276,7 +183,6 @@ export class SessionService {
       // Delete child entities
       await tx.query(`DELETE FROM documents_signes WHERE \`sessionId\` = ?`, [id]);
       await tx.query(`DELETE FROM inscriptions WHERE \`sessionId\` = ?`, [id]);
-      await tx.query(`DELETE FROM presences WHERE \`sessionId\` = ?`, [id]);
       await tx.query(`DELETE FROM certificates WHERE \`sessionId\` = ?`, [id]);
       await tx.query(`DELETE FROM evaluations WHERE \`sessionId\` = ?`, [id]);
       await tx.query(`DELETE FROM session_documents WHERE \`sessionId\` = ?`, [id]);

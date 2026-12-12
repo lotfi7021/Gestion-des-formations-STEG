@@ -18,7 +18,6 @@ export type Session = {
   isCompleted: boolean;
   isCancelled: boolean;
   notes: string;
-  checkInToken?: string | null;
   formation: FormationRef;
   participants: UserRef[];
   formateurs: UserRef[];
@@ -92,4 +91,10 @@ export async function getMySessions(type?: string): Promise<Session[]> {
 
 export async function cloneSessionForPlatform(id: string): Promise<Session> {
   return api.post<Session>(`/sessions/${id}/clone`);
+}
+
+export async function sendSessionConvocations(
+  sessionId: string,
+): Promise<{ sent: number; failed: number }> {
+  return api.post<{ sent: number; failed: number }>(`/sessions/${sessionId}/convocation`);
 }

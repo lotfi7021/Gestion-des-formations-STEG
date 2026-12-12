@@ -95,13 +95,6 @@ function MesFormationsPage() {
       icon: Clock,
       tint: "bg-sky/15 text-secondary",
     },
-    {
-      label: "Taux d'assiduité",
-      value: "100%",
-      hint: "zéro absence enregistrée",
-      icon: Star,
-      tint: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
-    },
   ];
 
   return (

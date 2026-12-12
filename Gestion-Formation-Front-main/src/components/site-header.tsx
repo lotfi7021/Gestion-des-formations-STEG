@@ -92,11 +92,18 @@ export function SiteHeader() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {user?.role === "participant" && (
-                    <DropdownMenuItem asChild>
-                      <Link to="/mes-formations" className="flex items-center gap-2">
-                        <User className="h-4 w-4" /> Mes formations
-                      </Link>
-                    </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/mes-formations" className="flex items-center gap-2">
+                          <User className="h-4 w-4" /> Mes formations
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link to="/participant/calendrier" className="flex items-center gap-2">
+                          <CalendarDays className="h-4 w-4" /> Mon calendrier
+                        </Link>
+                      </DropdownMenuItem>
+                    </>
                   )}
                   {user?.role === "formateur" && (
                     <DropdownMenuItem asChild>
@@ -173,7 +180,7 @@ export function SiteFooter() {
             { to: "/", label: "Accueil" },
             { to: "/catalogue", label: "Catalogue des formations" },
             { to: "/participant/calendrier", label: "Calendrier des sessions" },
-            { to: "/contact", label: "Pointage présence QR" },
+            { to: "/contact", label: "Contact" },
           ]}
         />
         <div>

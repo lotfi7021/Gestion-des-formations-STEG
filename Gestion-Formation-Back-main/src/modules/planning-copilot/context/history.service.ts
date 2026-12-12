@@ -24,7 +24,6 @@ export type HistoryStats = {
   dureeMoyenneJours: number;
   capaciteMediane: number;
   remplissageParMois: FillByMonth[];
-  tauxAbsenceMoyen: number;
 };
 
 type SessionRow = {
@@ -48,11 +47,6 @@ type GlobalNoteRow = {
   nbEvaluations: number | string;
 };
 
-type PresenceRow = {
-  total: number | string | null;
-  absents: number | string | null;
-};
-
 /**
  * Statistiques historiques calculées en SQL pour la formation demandée
  * (et les sessions du même type de formation). Elles alimentent le prompt
@@ -65,7 +59,7 @@ export class HistoryService {
   async compute(formation: Formation): Promise<HistoryStats> {
     const scope = [formation.id, formation.type];
 
-    const [sessionRows, noteRows, globalRows, presenceRows] = await Promise.all([
+    const [sessionRows, noteRows, globalRows] = await Promise.all([
       this.dataSource.query(
         `SELECT s.id AS id,
                 s.dateDebut AS dateDebut,
@@ -102,16 +96,6 @@ export class HistoryService {
            AND (s.formationId = ? OR f.type = ?)`,
         scope,
       ) as Promise<GlobalNoteRow[]>,
-      this.dataSource.query(
-        `SELECT COUNT(*) AS total,
-                SUM(CASE WHEN p.statutFormation = 'absent' THEN 1 ELSE 0 END) AS absents
-         FROM presences p
-         INNER JOIN sessions s ON s.id = p.sessionId
-         INNER JOIN formations f ON f.id = s.formationId
-         WHERE s.isCancelled = 0
-           AND (s.formationId = ? OR f.type = ?)`,
-        scope,
-      ) as Promise<PresenceRow[]>,
     ]);
 
     const nbSessions = sessionRows.length;
@@ -133,9 +117,6 @@ export class HistoryService {
       .filter((capacity) => capacity > 0);
 
     const global = globalRows[0];
-    const presence = presenceRows[0];
-    const totalPresences = Number(presence?.total ?? 0);
-    const absents = Number(presence?.absents ?? 0);
 
     return {
       nbSessions,
@@ -151,9 +132,6 @@ export class HistoryService {
       dureeMoyenneJours: round(durations.length ? average(durations) : 0, 1),
       capaciteMediane: Math.round(median(capacities)),
       remplissageParMois: this.fillByMonth(sessionRows),
-      tauxAbsenceMoyen: totalPresences
-        ? round((absents / totalPresences) * 100, 1)
-        : 0,
     };
   }
 

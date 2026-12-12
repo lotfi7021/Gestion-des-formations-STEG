@@ -15,7 +15,6 @@ export type Formateur = {
   cvUrl: string;
   programmeUrl: string;
   modeleCnfcppUrl: string;
-  feuillePresenceUrl: string;
   attestationUrl: string;
   noteGlobale: number;
   role: string;
@@ -86,6 +85,5 @@ export const DOCUMENT_TYPES = [
   { key: "cv", label: "CV", field: "cvUrl" },
   { key: "programme", label: "Programme", field: "programmeUrl" },
   { key: "modele-cnfcpp", label: "Modèle CNFCPP", field: "modeleCnfcppUrl" },
-  { key: "feuille-presence", label: "Feuille de présence", field: "feuillePresenceUrl" },
   { key: "attestation", label: "Attestation de formation", field: "attestationUrl" },
 ] as const;

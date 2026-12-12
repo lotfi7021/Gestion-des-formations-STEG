@@ -771,7 +771,7 @@ Si action: {"type": "action", "action": "nom_action", "parameters": {"champ": "v
       throw new Error('Session non trouvée.');
     }
     await this.removeSessions([session.id]);
-    return `Session du ${new Date(session.dateDebut).toLocaleDateString('fr-FR')} pour "${session.formation?.titre}" supprimée, ainsi que les inscriptions, présences, évaluations, certificats et documents associés.`;
+    return `Session du ${new Date(session.dateDebut).toLocaleDateString('fr-FR')} pour "${session.formation?.titre}" supprimée, ainsi que les inscriptions, évaluations, certificats et documents associés.`;
   }
 
   private async deleteAllSessions(params: Record<string, any>): Promise<string> {
@@ -779,12 +779,12 @@ Si action: {"type": "action", "action": "nom_action", "parameters": {"champ": "v
     if (!sessions.length) return 'Aucune session à supprimer.';
 
     if (!params.confirme) {
-      return `⚠️ Cette action supprimera définitivement ${sessions.length} session(s), ainsi que les inscriptions, présences, évaluations, certificats et documents liés. Pour confirmer, répondez : « confirmer la suppression de toutes les sessions ».`;
+      return `⚠️ Cette action supprimera définitivement ${sessions.length} session(s), ainsi que les inscriptions, évaluations, certificats et documents liés. Pour confirmer, répondez : « confirmer la suppression de toutes les sessions ».`;
     }
 
     const ids = sessions.map((session) => session.id);
     await this.removeSessions(ids);
-    return `${ids.length} session(s) supprimée(s) avec succès, ainsi que les inscriptions, présences, évaluations, certificats et documents associés.`;
+    return `${ids.length} session(s) supprimée(s) avec succès, ainsi que les inscriptions, évaluations, certificats et documents associés.`;
   }
 
   private async removeSessions(ids: string[]): Promise<void> {
@@ -800,7 +800,6 @@ Si action: {"type": "action", "action": "nom_action", "parameters": {"champ": "v
       await removeWhere('documents_signes', 'sessionId');
       await removeWhere('certificates', 'sessionId');
       await removeWhere('evaluations', 'sessionId');
-      await removeWhere('presences', 'sessionId');
       await removeWhere('session_documents', 'sessionId');
       await removeWhere('inscriptions', 'sessionId');
       await removeWhere('session_participants', 'session_id');

@@ -1,0 +1,167 @@
+[
+  {
+    "name": "01-intro",
+    "t0": 1796763763705,
+    "tContent": 1796763764291,
+    "tEnd": 1796763771102,
+    "error": null
+  },
+  {
+    "name": "02-public",
+    "t0": 1796763771753,
+    "tContent": 1796763775045,
+    "tEnd": 1796763784310,
+    "error": null
+  },
+  {
+    "name": "03-admin-login",
+    "t0": 1796763784636,
+    "tContent": 1796763786862,
+    "tEnd": 1796763793882,
+    "error": null
+  },
+  {
+    "name": "04-dashboard",
+    "t0": 1796763795911,
+    "tContent": 1796763798987,
+    "tEnd": 1796763813737,
+    "error": null
+  },
+  {
+    "name": "05-formations",
+    "t0": 1796763817006,
+    "tContent": 1796763819301,
+    "tEnd": 1796763835045,
+    "error": null
+  },
+  {
+    "name": "05b-participants",
+    "t0": 1796763841755,
+    "tContent": 1796763844725,
+    "tEnd": 1796763854199,
+    "error": null
+  },
+  {
+    "name": "05c-formateurs",
+    "t0": 1796763861790,
+    "tContent": 1796763865316,
+    "tEnd": 1796763875096,
+    "error": null
+  },
+  {
+    "name": "06-sessions",
+    "t0": 1796763876440,
+    "tContent": 1796763878966,
+    "tEnd": 1796763886509,
+    "error": null
+  },
+  {
+    "name": "07-approbations",
+    "t0": 1796763887424,
+    "tContent": 1796763889552,
+    "tEnd": 1796763895566,
+    "error": null
+  },
+  {
+    "name": "08-paiements",
+    "t0": 1796763896379,
+    "tContent": 1796763898562,
+    "tEnd": 1796763907128,
+    "error": null
+  },
+  {
+    "name": "09-documents",
+    "t0": 1796763908292,
+    "tContent": 1796763910480,
+    "tEnd": 1796763925623,
+    "error": null
+  },
+  {
+    "name": "10-kpi",
+    "t0": 1796763932194,
+    "tContent": 1796763934511,
+    "tEnd": 1796763941632,
+    "error": null
+  },
+  {
+    "name": "10b-evaluations",
+    "t0": 1796763946565,
+    "tContent": 1796763948991,
+    "tEnd": 1796763957441,
+    "error": null
+  },
+  {
+    "name": "10c-copilote",
+    "t0": 1796763958892,
+    "tContent": 1796763961536,
+    "tEnd": 1796763989088,
+    "error": null
+  },
+  {
+    "name": "11-formateur",
+    "t0": 1796763990510,
+    "tContent": 1796763992608,
+    "tEnd": 1796764012177,
+    "error": null
+  },
+  {
+    "name": "12-participant",
+    "t0": 1796764013171,
+    "tContent": 1796764015094,
+    "tEnd": 1796764035085,
+    "error": null
+  },
+  {
+    "name": "12b-catalogue",
+    "t0": 1796764035635,
+    "tContent": 1796764038048,
+    "tEnd": 1796764047156,
+    "error": null
+  },
+  {
+    "name": "12c-ai-resume",
+    "t0": 1796764570233,
+    "tContent": 1796764573845,
+    "tEnd": 1796764730160,
+    "error": null,
+    "cutFrom": 1796764577728,
+    "cutTo": 1796764721190
+  },
+  {
+    "name": "12d-ai-question",
+    "t0": 1796764296767,
+    "tContent": 1796764299715,
+    "tEnd": 1796764400675,
+    "error": null,
+    "cutFrom": 1796764308967,
+    "cutTo": 1796764392658
+  },
+  {
+    "name": "13-calendrier",
+    "t0": 1796764402361,
+    "tContent": 1796764404520,
+    "tEnd": 1796764413977,
+    "error": null
+  },
+  {
+    "name": "14-evaluation",
+    "t0": 1796764414659,
+    "tContent": 1796764416737,
+    "tEnd": 1796764435509,
+    "error": null
+  },
+  {
+    "name": "15-certificat",
+    "t0": 1796764436159,
+    "tContent": 1796764438636,
+    "tEnd": 1796764445655,
+    "error": null
+  },
+  {
+    "name": "17-outro",
+    "t0": 1796764446033,
+    "tContent": 1796764446352,
+    "tEnd": 1796764452867,
+    "error": null
+  }
+]

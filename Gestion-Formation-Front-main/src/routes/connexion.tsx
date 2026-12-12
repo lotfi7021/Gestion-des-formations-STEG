@@ -138,8 +138,8 @@ function ConnexionPage() {
             Vos formations, vos habilitations, un seul espace.
           </h1>
           <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-            Retrouvez vos sessions, feuilles de présence et attestations sécurisées du centre de
-            formation STEG de Bizerte.
+            Retrouvez vos sessions et attestations sécurisées du centre de formation STEG de
+            Bizerte.
           </p>
 
           <ul className="mt-10 max-w-md divide-y divide-border border-y border-border">
@@ -157,7 +157,7 @@ function ConnexionPage() {
               {
                 icon: ShieldCheck,
                 title: "Des titres sécurisés",
-                desc: "Documents signés et vérifiables par QR code, archivés dans votre espace.",
+                desc: "Documents signés et archivés dans votre espace personnel.",
               },
             ].map((item) => (
               <li key={item.title} className="flex items-start gap-4 py-5">

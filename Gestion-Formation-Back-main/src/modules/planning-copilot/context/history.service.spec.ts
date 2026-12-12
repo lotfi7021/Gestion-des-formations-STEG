@@ -14,7 +14,7 @@ function buildService() {
 }
 
 describe('HistoryService', () => {
-  it('calcule les statistiques à partir des sessions, notes et présences', async () => {
+  it('calcule les statistiques à partir des sessions et notes', async () => {
     const { service, query } = buildService();
 
     query
@@ -38,8 +38,7 @@ describe('HistoryService', () => {
         { formateurId: 'fo1', prenom: 'Ahmed', nom: 'Ben Ali', moyenne: '4.7', nbSessions: '3' },
         { formateurId: 'fo2', prenom: 'Sami', nom: 'Trabelsi', moyenne: '3.5', nbSessions: 1 },
       ])
-      .mockResolvedValueOnce([{ noteMoyenne: '4.25', nbEvaluations: '4' }])
-      .mockResolvedValueOnce([{ total: '40', absents: '4' }]);
+      .mockResolvedValueOnce([{ noteMoyenne: '4.25', nbEvaluations: '4' }]);
 
     const stats = await service.compute(formation);
 
@@ -57,7 +56,6 @@ describe('HistoryService', () => {
       { mois: '2026-01', tauxMoyen: 50, nbSessions: 1 },
       { mois: '2026-02', tauxMoyen: 100, nbSessions: 1 },
     ]);
-    expect(stats.tauxAbsenceMoyen).toBe(10);
   });
 
   it('renvoie des statistiques neutres sans historique', async () => {
@@ -66,8 +64,7 @@ describe('HistoryService', () => {
     query
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ noteMoyenne: null, nbEvaluations: 0 }])
-      .mockResolvedValueOnce([{ total: 0, absents: null }]);
+      .mockResolvedValueOnce([{ noteMoyenne: null, nbEvaluations: 0 }]);
 
     const stats = await service.compute(formation);
 
@@ -80,7 +77,6 @@ describe('HistoryService', () => {
       dureeMoyenneJours: 0,
       capaciteMediane: 0,
       remplissageParMois: [],
-      tauxAbsenceMoyen: 0,
     });
   });
 
@@ -98,8 +94,7 @@ describe('HistoryService', () => {
         },
       ])
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ noteMoyenne: null, nbEvaluations: 0 }])
-      .mockResolvedValueOnce([{ total: 0, absents: 0 }]);
+      .mockResolvedValueOnce([{ noteMoyenne: null, nbEvaluations: 0 }]);
 
     const stats = await service.compute(formation);
 
@@ -114,12 +109,11 @@ describe('HistoryService', () => {
     query
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ noteMoyenne: null, nbEvaluations: 0 }])
-      .mockResolvedValueOnce([{ total: 0, absents: 0 }]);
+      .mockResolvedValueOnce([{ noteMoyenne: null, nbEvaluations: 0 }]);
 
     await service.compute(formation);
 
-    expect(query).toHaveBeenCalledTimes(4);
+    expect(query).toHaveBeenCalledTimes(3);
     for (const call of query.mock.calls) {
       expect(call[1]).toEqual(['formation-1', 'catalogue']);
     }

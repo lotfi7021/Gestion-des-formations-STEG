@@ -5,12 +5,10 @@ import { Repository } from 'typeorm';
 
 import { Session } from '../../entities/session.entity';
 import { Certificate } from '../../entities/certificate.entity';
-import { Presence } from '../../entities/presence.entity';
 import { Evaluation } from '../../entities/evaluation.entity';
 import { SessionDocument } from '../../entities/session-document.entity';
 import { Inscription } from '../../entities/inscription.entity';
 import { Formation } from '../../entities/formation.entity';
-import { PresenceStatus } from '../../common/enums/presence-status.enum';
 import { AiTextResponse } from './dto/ai-response.dto';
 import { RagService, RagChunk } from './rag/rag.service';
 
@@ -94,9 +92,6 @@ export class AiService {
     @InjectRepository(Certificate)
     private readonly certificateRepository: Repository<Certificate>,
 
-    @InjectRepository(Presence)
-    private readonly presenceRepository: Repository<Presence>,
-
     @InjectRepository(Evaluation)
     private readonly evaluationRepository: Repository<Evaluation>,
 
@@ -125,8 +120,7 @@ export class AiService {
     });
     if (!session) throw new NotFoundException(`Session #${sessionId} introuvable`);
 
-    const [presences, evaluations, documents] = await Promise.all([
-      this.presenceRepository.find({ where: { session: { id: sessionId } }, relations: { user: true } }),
+    const [evaluations, documents] = await Promise.all([
       this.evaluationRepository.find({
         where: { session: { id: sessionId } },
         relations: { participant: true, formateur: true },
@@ -134,10 +128,7 @@ export class AiService {
       this.sessionDocumentRepository.find({ where: { sessionId } }),
     ]);
 
-    const totalLignes = presences.length;
-    const presents = presences.filter((p) => p.statutFormation === PresenceStatus.PRESENT).length;
     const totalParticipants = session.participants?.length ?? 0;
-    const tauxPresence = totalLignes > 0 ? Math.round((presents / totalLignes) * 100) : 0;
 
     const commentaires = evaluations.map((e) => e.commentaire).filter((c): c is string => Boolean(c));
     const pointsForts = evaluations.map((e) => e.pointsForts).filter((p): p is string => Boolean(p));
@@ -148,9 +139,7 @@ export class AiService {
 
     const context = this.buildSessionContext({
       session,
-      tauxPresence,
       totalParticipants,
-      presents,
       commentaires,
       pointsForts,
       pointsAmeliorer,
@@ -164,9 +153,9 @@ Tu génères des résumés synthétiques et professionnels de sessions de format
 Ton texte doit être structuré, factuel et facilement réutilisable dans un rapport ou un compte-rendu officiel.
 Utilise un style formel, sans émojis. Maximum 400 mots.`;
 
-    const userPrompt = `Génère un résumé de session de formation à partir des données suivantes :\n\n${context}\n\nLe résumé doit couvrir :\n1. Un aperçu général de la session (formation, dates, formateur, lieu)\n2. Le taux de présence et son interprétation\n3. Les points forts remontés par les participants\n4. Les axes d'amélioration identifiés\n5. Une conclusion sur la qualité globale de la session`;
+    const userPrompt = `Génère un résumé de session de formation à partir des données suivantes :\n\n${context}\n\nLe résumé doit couvrir :\n1. Un aperçu général de la session (formation, dates, formateur, lieu)\n2. Les points forts remontés par les participants\n3. Les axes d'amélioration identifiés\n4. Une conclusion sur la qualité globale de la session`;
 
-    const fallbackText = this.buildSessionSummaryFallback(session, tauxPresence, pointsForts, pointsAmeliorer);
+    const fallbackText = this.buildSessionSummaryFallback(session, pointsForts, pointsAmeliorer);
 
     const result = await this.callModel(systemPrompt, userPrompt, fallbackText);
     return { ...result, latencyMs: Date.now() - started };
@@ -192,13 +181,6 @@ Utilise un style formel, sans émojis. Maximum 400 mots.`;
       throw new NotFoundException('Données du certificat incomplètes (user, formation ou session manquant)');
     }
 
-    const presences = await this.presenceRepository.find({
-      where: { session: { id: session.id }, user: { id: user.id } },
-    });
-    const totalJours = presences.length;
-    const joursPresent = presences.filter((p) => p.statutFormation === PresenceStatus.PRESENT).length;
-    const tauxAssiduite = totalJours > 0 ? Math.round((joursPresent / totalJours) * 100) : 100;
-
     const evaluation = await this.evaluationRepository.findOne({
       where: { session: { id: session.id }, participant: { id: user.id } },
     });
@@ -212,13 +194,6 @@ Utilise un style formel, sans émojis. Maximum 400 mots.`;
       day: 'numeric', month: 'long', year: 'numeric',
     });
 
-    const mentionAssiduite =
-      tauxAssiduite >= 90
-        ? 'avec une assiduité exemplaire'
-        : tauxAssiduite >= 70
-          ? 'avec une assiduité satisfaisante'
-          : 'ayant suivi la formation';
-
     const systemPrompt = `Tu es un expert en rédaction de certificats de formation professionnelle pour la plateforme StirForma.
 Tu génères des textes de certificat personnalisés, formels et valorisants, en français.
 
@@ -226,7 +201,7 @@ FORMAT DE SORTIE OBLIGATOIRE — renvoie UNIQUEMENT un objet JSON valide, sans t
 {
   "titre": "Certificat de Formation",           // string : titre du certificat
   "corps": "texte du certificat de 150 à 200 mots",  // string : corps solennel, sans le préambule "Nous certifions que"
-  "mention": "ex: avec une assiduité exemplaire",    // string : mention d'assiduité courte
+  "mention": "ex: mention d'excellence",    // string : mention courte et valorisante
   "competences": ["compétence 1", "compétence 2"]    // string[] : 2 à 4 compétences acquises
 }`;
 
@@ -241,7 +216,6 @@ Lieu : ${session.lieu || 'Non renseigné'}
 Formateur(s) : ${formateurs}
 Objectifs de la formation : ${formation.objectifs || formation.description || 'Non renseignés'}
 Programme : ${formation.programme || 'Non renseigné'}
-Taux d'assiduité : ${tauxAssiduite}% (${mentionAssiduite})
 Note obtenue : ${certificate.noteObtenue != null ? `${certificate.noteObtenue}/20` : 'Non renseignée'}
 Commentaire du participant : ${evaluation?.commentaire || 'Aucun'}
 ${additionalMention ? `Mention complémentaire : ${additionalMention}` : ''}
@@ -249,11 +223,10 @@ ${additionalMention ? `Mention complémentaire : ${additionalMention}` : ''}
 Le corps doit :
 1. Féliciter ${user.prenom} ${user.nom} pour l'achèvement de la formation
 2. Reformuler les compétences acquises de manière valorisante (à partir des objectifs et du programme)
-3. Mentionner l'assiduité : ${mentionAssiduite}
-4. Se terminer par une formule encourageante pour la suite de sa carrière`;
+3. Se terminer par une formule encourageante pour la suite de sa carrière`;
 
     const fallbackText = this.buildCertificateFallback(
-      user, formation, session, tauxAssiduite, certificate.noteObtenue,
+      user, formation, session, certificate.noteObtenue,
     );
 
     const result = await this.callModel(systemPrompt, userPrompt, fallbackText, {
@@ -745,9 +718,7 @@ Question du participant : ${question}`;
 
   private buildSessionContext(params: {
     session: Session;
-    tauxPresence: number;
     totalParticipants: number;
-    presents: number;
     commentaires: string[];
     pointsForts: string[];
     pointsAmeliorer: string[];
@@ -756,7 +727,7 @@ Question du participant : ${question}`;
     additionalContext?: string;
   }): string {
     const {
-      session, tauxPresence, totalParticipants, presents, commentaires,
+      session, totalParticipants, commentaires,
       pointsForts, pointsAmeliorer, notesMoyennes, documents, additionalContext,
     } = params;
 
@@ -774,15 +745,11 @@ Question du participant : ${question}`;
       `Dates : du ${dateDebut} au ${dateFin}`,
       `Lieu : ${session.lieu ?? 'Non renseigné'}`,
       `Formateur(s) : ${formateurs}`,
+      `Participants inscrits : ${totalParticipants}`,
       ``,
       `--- Objectifs & programme ---`,
       `Objectifs : ${session.formation?.objectifs ?? 'Non renseignés'}`,
       `Programme : ${session.formation?.programme ?? 'Non renseigné'}`,
-      ``,
-      `--- Présence ---`,
-      `Total participants inscrits : ${totalParticipants}`,
-      `Présents : ${presents}`,
-      `Taux de présence : ${tauxPresence}%`,
       ``,
       `--- Notes moyennes (évaluations) ---`,
       `Note globale : ${notesMoyennes.noteGlobale ?? 'N/A'}/5`,
@@ -840,7 +807,6 @@ Question du participant : ${question}`;
 
   private buildSessionSummaryFallback(
     session: Session,
-    tauxPresence: number,
     pointsForts: string[],
     pointsAmeliorer: string[],
   ): string {
@@ -856,7 +822,7 @@ Question du participant : ${question}`;
       `La session "${titre}" s'est déroulée du ${dateDebut} au ${dateFin}`,
       `à ${session.lieu ?? 'lieu non renseigné'}, animée par ${formateurs}.`,
       ``,
-      `Taux de présence : ${tauxPresence}%.`,
+      `${session.participants?.length ?? 0} participant(s) inscrit(s).`,
       ``,
       pointsForts.length > 0 ? `Points forts identifiés : ${pointsForts.slice(0, 3).join(' ; ')}.` : '',
       pointsAmeliorer.length > 0 ? `Axes d'amélioration : ${pointsAmeliorer.slice(0, 3).join(' ; ')}.` : '',
@@ -869,7 +835,6 @@ Question du participant : ${question}`;
     user: { prenom: string; nom: string },
     formation: { titre: string; objectifs?: string; dureeEnJours?: number },
     session: { dateDebut: Date; dateFin: Date; lieu?: string },
-    tauxAssiduite: number,
     noteObtenue?: number | null,
   ): string {
     const dateDebut = new Date(session.dateDebut).toLocaleDateString('fr-FR', {
@@ -878,17 +843,11 @@ Question du participant : ${question}`;
     const dateFin = new Date(session.dateFin).toLocaleDateString('fr-FR', {
       day: 'numeric', month: 'long', year: 'numeric',
     });
-    const mention =
-      tauxAssiduite >= 90
-        ? 'avec une assiduité exemplaire'
-        : tauxAssiduite >= 70
-          ? 'avec une assiduité satisfaisante'
-          : 'ayant complété la formation';
 
     return [
       `${user.prenom} ${user.nom} a suivi et validé avec succès la formation "${formation.titre}"`,
       `d'une durée de ${formation.dureeEnJours ?? '?'} jour(s), organisée du ${dateDebut} au ${dateFin}`,
-      `${session.lieu ? `à ${session.lieu}` : ''}, ${mention} (${tauxAssiduite}% de présence).`,
+      `${session.lieu ? `à ${session.lieu}` : ''}.`,
       ``,
       formation.objectifs
         ? `À l'issue de cette formation, le participant a acquis les compétences suivantes : ${formation.objectifs}.`

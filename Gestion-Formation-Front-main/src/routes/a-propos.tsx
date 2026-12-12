@@ -58,7 +58,7 @@ function AboutPage() {
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Le centre de formation de Bizerte intervient pour coordonner les sessions et
                 garantir la conformité des habilitations obligatoires, avec une traçabilité complète
-                des présences, évaluations et attestations.
+                des évaluations et attestations.
               </p>
             </div>
           </div>

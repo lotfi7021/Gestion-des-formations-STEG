@@ -10,7 +10,6 @@ import {
   GraduationCap,
   Lock,
   MapPin,
-  QrCode,
   ShieldCheck,
   Star,
   Sun,

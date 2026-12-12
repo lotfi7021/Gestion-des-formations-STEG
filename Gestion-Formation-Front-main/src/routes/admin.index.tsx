@@ -10,7 +10,6 @@ import {
   Lightbulb,
   MoreHorizontal,
   Plus,
-  QrCode,
   Search,
   ShieldAlert,
   Star,
@@ -494,7 +493,7 @@ function AdminDashboard() {
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Affectations des formateurs, présence et conformité des habilitations en direct
+              Affectations des formateurs, disponibilité et conformité des habilitations en direct
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -655,13 +654,6 @@ function AdminDashboard() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
-                        <Link
-                          to="/admin/sessions"
-                          title="Feuille d'émargement QR"
-                          className="grid h-8 w-8 place-items-center rounded-lg bg-secondary text-muted-foreground transition-all hover:bg-primary hover:text-primary-foreground"
-                        >
-                          <QrCode className="h-4 w-4" />
-                        </Link>
                         <Link
                           to="/admin/sessions"
                           title="Détails de la session"

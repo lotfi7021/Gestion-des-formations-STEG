@@ -7,7 +7,6 @@ import {
   ChevronDown,
   ChevronUp,
   Search,
-  FileText,
   Award,
   CheckCircle,
   XCircle,
@@ -29,20 +28,18 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/admin-shell";
 import { CertificateTextDialog } from "@/components/admin/certificate-text-dialog";
-import { SessionQrDialog } from "@/components/admin/session-qr-dialog";
 import {
   getSessions,
   createSession,
   updateSession,
   deleteSession,
+  sendSessionConvocations,
   type Session,
 } from "@/lib/api/sessions";
 import { getFormations, type Formation } from "@/lib/api/formations";
-import { API_BASE, getAuthHeaders } from "@/lib/api/client";
 import { getFormateurs } from "@/lib/api/formateurs";
 import { getParticipants as getParticipantsUsers } from "@/lib/api/users";
 import { queryKeys } from "@/lib/api/query-keys";
-import { sendSessionConvocations } from "@/lib/api/checkin";
 import { getErrorMessage } from "@/lib/api/errors";
 
 /** Inscrit possible à une session : participant (User) ou employé STEG (User role=employe). */
@@ -99,25 +96,6 @@ export const Route = createFileRoute("/admin/sessions")({
 });
 
 const months = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUI", "JUI", "AOÛ", "SEP", "OCT", "NOV", "DÉC"];
-
-async function downloadPresenceList(sessionId: string, titre?: string) {
-  const res = await fetch(`${API_BASE}/sessions/${sessionId}/presence-list`, {
-    headers: getAuthHeaders(),
-  });
-  if (!res.ok) {
-    toast.error("Erreur lors du téléchargement");
-    return;
-  }
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `feuille_presence_${(titre || "formation").replace(/[^a-zA-Z0-9]/g, "_")}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
 const emptyForm = {
   dateDebut: "",
   dateFin: "",
@@ -815,14 +793,6 @@ function AdminSessions() {
                             <ChevronDown className="h-4 w-4" />
                           )}
                         </button>
-                        <button
-                          onClick={() => downloadPresenceList(s.id, s.formation?.titre)}
-                          className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                          title="Télécharger la feuille de présence"
-                        >
-                          <FileText className="h-4 w-4" />
-                        </button>
-                        <SessionQrDialog sessionId={s.id} titre={s.formation?.titre} />
                         <button
                           onClick={() => convocationMutation.mutate(s.id)}
                           disabled={

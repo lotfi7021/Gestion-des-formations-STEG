@@ -228,7 +228,6 @@ export class UserService {
       await manager.query('DELETE FROM session_formateurs WHERE user_id = ?', [id]);
       await manager.query('DELETE FROM session_participants WHERE user_id = ?', [id]);
       await manager.query('DELETE FROM notifications WHERE `userId` = ?', [id]);
-      await manager.query('DELETE FROM presences WHERE `userId` = ?', [id]);
       await manager.query('DELETE FROM evaluations WHERE `formateurId` = ?', [id]);
       await manager.query('DELETE FROM evaluations WHERE `participantId` = ?', [id]);
       await manager.query('DELETE FROM certificates WHERE `userId` = ?', [id]);

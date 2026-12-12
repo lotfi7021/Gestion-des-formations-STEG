@@ -3,7 +3,6 @@ import { Formation } from '../entities/formation.entity';
 import { Session } from '../entities/session.entity';
 import { User } from '../entities/user.entity';
 import { Entreprise } from '../entities/entreprise.entity';
-import { Presence } from '../entities/presence.entity';
 import { Certificate } from '../entities/certificate.entity';
 import { Notification } from '../entities/notification.entity';
 import { Evaluation } from '../entities/evaluation.entity';
@@ -25,7 +24,6 @@ export const typeOrmConfig: TypeOrmModuleOptions = {
     Session,
     User,
     Entreprise,
-    Presence,
     Certificate,
     Notification,
     Evaluation,

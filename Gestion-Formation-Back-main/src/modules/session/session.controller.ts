@@ -1,5 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Res, Query } from '@nestjs/common';
-import { Response } from 'express';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query } from '@nestjs/common';
 import { SessionService } from './session.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
@@ -45,19 +44,6 @@ export class SessionController {
     return this.sessionService.enroll(id, req.user.sub);
   }
 
-  @Get(':id/presence-list')
-  @UseGuards(ManualJwtGuard, AdminGuard)
-  async presenceList(@Param('id') id: string, @Res() res: Response) {
-    const { buffer, titre } = await this.sessionService.generatePresenceList(id);
-    const sanitized = titre.replace(/[^a-zA-Z0-9]/g, '_');
-    res.set({
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="feuille_presence_${sanitized}.pdf"`,
-      'Content-Length': buffer.length,
-    });
-    res.end(buffer);
-  }
-
   @Patch(':id')
   @UseGuards(ManualJwtGuard, AdminGuard)
   update(@Param('id') id: string, @Body() dto: UpdateSessionDto) {
@@ -74,7 +60,7 @@ export class SessionController {
 
   /**
    * POST /sessions/:id/summary
-   * Génère un résumé IA de la session (présences, évaluations, documents).
+   * Génère un résumé IA de la session (évaluations, documents).
    * Accessible aux admin et formateurs.
    */
   @Post(':id/summary')

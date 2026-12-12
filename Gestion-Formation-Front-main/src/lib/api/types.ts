@@ -127,7 +127,6 @@ export type CopilotStats = {
   dureeMoyenneJours: number;
   capaciteMediane: number;
   remplissageParMois: { mois: string; tauxMoyen: number; nbSessions: number }[];
-  tauxAbsenceMoyen: number;
 };
 
 export type CopilotSource = {

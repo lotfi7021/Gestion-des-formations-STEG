@@ -5,10 +5,8 @@ import { Inscription } from '../../entities/inscription.entity';
 import { Session } from '../../entities/session.entity';
 import { User } from '../../entities/user.entity';
 import { Formation } from '../../entities/formation.entity';
-import { Presence } from '../../entities/presence.entity';
 import { StatutPaiement, NotificationType, UserRole } from '../../common/enums';
 import { NotificationService } from '../notification/notification.service';
-import { PresenceService } from '../presence/presence.service';
 import { MailService } from '../mail/mail.service';
 import { emailHtml } from '../../common/email-helper';
 
@@ -23,10 +21,7 @@ export class InscriptionService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Formation)
     private readonly formationRepository: Repository<Formation>,
-    @InjectRepository(Presence)
-    private readonly presenceRepository: Repository<Presence>,
     private readonly notificationService: NotificationService,
-    private readonly presenceService: PresenceService,
     private readonly mailService: MailService,
   ) {}
 
@@ -134,7 +129,7 @@ export class InscriptionService {
 
   /**
    * Inscription directe par l'admin : crée l'inscription et, si payé sur place,
-   * confirme immédiatement (utilisateur ajouté à la session + présences initialisées).
+   * confirme immédiatement (utilisateur ajouté à la session).
    */
   async adminEnroll(userId: string, sessionId: string, adminId: string, paid: boolean): Promise<Inscription> {
     const user = await this.getEnrollableUser(
@@ -250,7 +245,7 @@ export class InscriptionService {
 
     const sessionId = inscription.sessionId;
 
-    // Session + inscription + présences doivent être écrites de façon atomique :
+    // Session + inscription doivent être écrites de façon atomique :
     // si une étape échoue, rien ne doit rester à moitié appliqué.
     const saved = await this.inscriptionRepository.manager.transaction(async (manager) => {
       const sessionRepository = manager.getRepository(Session);
@@ -282,9 +277,6 @@ export class InscriptionService {
       inscription.statutPaiement = StatutPaiement.PAYE;
       inscription.datePaiement = new Date();
       const result = await inscriptionRepository.save(inscription);
-
-      // Initialiser automatiquement les présences (une par jour de session)
-      await this.presenceService.initPresencesForParticipant(session.id, inscription.userId, manager);
 
       return result;
     });

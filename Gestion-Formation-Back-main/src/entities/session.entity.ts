@@ -13,7 +13,6 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import { Formation } from './formation.entity';
 import { User } from './user.entity';
-import { Presence } from './presence.entity';
 import { Certificate } from './certificate.entity';
 import { Evaluation } from './evaluation.entity';
 import { SessionDocument } from './session-document.entity';
@@ -73,10 +72,6 @@ export class Session {
   @Column({ type: 'text', nullable: true })
   notes: string;
 
-  /** Jeton opaque utilisé par le QR code de pointage (généré à la demande). */
-  @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
-  checkInToken: string;
-
   // Relations
   @ManyToOne(() => Formation, (formation) => formation.sessions, { nullable: false })
   formation: Formation;
@@ -96,9 +91,6 @@ export class Session {
     inverseJoinColumn: { name: 'user_id', referencedColumnName: 'id' },
   })
   formateurs: User[];
-
-  @OneToMany(() => Presence, (presence) => presence.session)
-  presences: Presence[];
 
   @OneToMany(() => Certificate, (certificate) => certificate.session)
   certificats: Certificate[];
